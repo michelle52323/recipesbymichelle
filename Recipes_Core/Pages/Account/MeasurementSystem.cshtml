@@ -1,0 +1,72 @@
+﻿@page
+@model Recipes_Core.Pages.Account.MeasurementSystemModel
+@using System.Security.Claims;
+
+
+
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+
+    var bottomCardClass = "narrow-card";
+    if (preferredLayout != null)
+    {
+        bottomCardClass = preferredLayout == "mobile" ? "mobile-card" : "narrow-card";
+    }
+    ViewData["PageTitle"] = "Measurement System";
+    ViewData["Message"] = Model.Message;
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/select-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/radio.css" asp-append-version="true" />
+}
+
+@section Scripts {
+
+
+}
+
+<form method="post" asp-page-handler="action" id="page-form" class="page-card">
+    <div class="register-card page-container">
+
+        <div class="page-item form-row-100">
+            Please select a measurement system before continuing.  This will allow the correct measuring units to be available when creating your recipes.
+        </div>
+        <div class="page-item form-row-tall">
+            <label asp-for="SelectMeasurementSystem" class="form-label-tight"></label>
+            <div class="form-element">
+                <div class="radio-holder-vertical">
+                    <ul>
+                        <li>
+                            <input type="radio" asp-for="SelectMeasurementSystem" value="1" id="showImperial" />
+                            <span class="check"></span>
+                            <label for="showImperial">Imperial (U.S.)</label>
+                        </li>
+                        <li>
+                            <input type="radio" asp-for="SelectMeasurementSystem" value="2" id="showMetric" />
+                            <span class="check"></span>
+                            <label for="showMetric">Metric</label>
+                        </li>
+                    </ul>
+                    <span class="ps-3">Used for measurement units</span>
+                </div>
+            </div>
+            <span asp-validation-for="SelectMeasurementSystem" class="error-message"></span>
+        </div>
+
+
+        <div class="form-row d-flex justify-content-center align-items-center">
+            <button class="button" form="page-form" name="action" type="submit" value="Save">
+                <span class="btn-text">Save</span>
+            </button>
+        </div>
+    </div>
+
+
+
+
+
+
+</form>
+

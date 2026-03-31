@@ -1,0 +1,89 @@
+﻿
+@{
+}
+
+@* <script>
+    $(document).ready(function () {
+    $('#menuSignout').click(function (e) {
+        e.preventDefault();
+        $('<form>', {
+            method: 'POST',
+            action: '/Account/Logout'
+        }).appendTo('body').submit();
+    });
+
+    });
+</script> *@
+
+
+
+<!-- Slide-Out Menu -->
+<link rel="stylesheet" href="~/css/UserControls/menu.css" asp-append-version="true" />
+<form id="menu-form" method="post" asp-page="/Account/Logout">
+
+    <div id="sideMenu" class="side-menu">
+
+        <div class="menu-item">
+            <a href="/Dashboard">
+                <div class="menu-icon">🏠</div>
+                <div class="menu-text">Dashboard</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Recipe/MyRecipes">
+                <div class="menu-icon">📖</div>
+                <div class="menu-text">My Recipes</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Recipe/Name">
+                <div class="menu-icon">➕</div>
+                <div class="menu-text">Add Recipe</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Recipe/Search">
+                <div class="menu-icon">🔍</div>
+                <div class="menu-text">Search Recipes</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Recipe/Favorites">
+                <div class="menu-icon">⭐</div>
+                <div class="menu-text">Favorites</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Account/Profile">
+                <div class="menu-icon">👤</div>
+                <div class="menu-text">Profile</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Account/ChangePassword">
+                <div class="menu-icon">🔑</div>
+                <div class="menu-text">Change Password</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="/Account/Themes">
+                <div class="menu-icon">🎨</div>
+                <div class="menu-text">Themes</div>
+            </a>
+        </div>
+        <div class="menu-item">
+            <a href="#" id="closeMenu">
+                <div class="menu-icon">✖️</div>
+                <div class="menu-text">Close</div>
+            </a>
+        </div>
+        <div id="menuSignout" class="menu-item menu-signout">
+            <button type="submit" class="menu-button">
+                <span class="menu-icon">🚪</span>
+                <span class="menu-text">Sign Out</span>
+            </button>
+
+        </div>
+    </div>
+</form>
+

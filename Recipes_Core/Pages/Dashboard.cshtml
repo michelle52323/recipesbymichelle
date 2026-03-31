@@ -1,0 +1,42 @@
+﻿@page
+@model Recipes_Core.Pages.DashboardModel
+@using System.Security.Claims;
+
+
+
+@{
+    ViewData["PageTitle"] = "Dashboard";
+    ViewData["FirstName"] = User?.Claims.FirstOrDefault(c => c.Type == "FirstName")?.Value ?? "User";
+
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+<form method="post" class="page-card">
+    <div class="dashboard-container row g-3">
+        <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Recipe/MyRecipes" class="w-100">My Recipes</a>
+        </div>
+        <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Recipe/Name" class="w-100">Add New Recipe</a>
+        </div>
+        @* <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Future" class="w-100">Coming Soon...</a>
+        </div> *@
+        <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Recipe/Search" class="w-100">Search Recipes</a>
+        </div>
+        <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Account/Profile" class="w-100">Profile</a>
+        </div>
+        <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Account/ChangePassword" class="w-100">Change Password</a>
+        </div>
+        <div class="dashboard-item col-12 col-md-4 text-center">
+            <a href="/Account/Themes" class="w-100">Themes</a>
+        </div>
+    </div>
+
+</form>

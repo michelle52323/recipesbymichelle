@@ -1,0 +1,26 @@
+﻿.register-card{
+    height: 534px;
+}
+
+.page-item, .page-item-tall {
+    clear: both;
+    align-items: center;
+    justify-content: center;
+}
+
+    .page-item.closed-row{
+        height: 80px;
+    }
+
+    .page-item.expanded-row {
+        min-height: 80px;
+    }
+
+
+    .page-item-tall.closed-row {
+        height: 130px;
+    }
+
+    .page-item-tall.expanded-row {
+        min-height: 130px;
+    }

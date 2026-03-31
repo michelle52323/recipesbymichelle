@@ -1,0 +1,21 @@
+﻿using Recipes_Core.Enums;
+
+namespace Recipes_Core.Models.ViewModels.Recipe
+{
+    public class MyRecipesViewModel
+    {
+
+        public int Id { get; set; }
+
+        public string Name { get; set; }
+
+        public string Description { get; set; } 
+
+        public bool ShowAbbreviations { get; set; }
+
+        public bool IsActive { get; set; }
+
+        public int SortOrder { get; set; }
+
+    }
+}

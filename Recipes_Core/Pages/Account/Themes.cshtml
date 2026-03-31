@@ -1,0 +1,188 @@
+﻿@page
+@model Recipes_Core.Pages.Account.ThemesModel
+
+
+@{
+    ViewData["PageTitle"] = "Themes";
+    ViewData["Message"] = Model.Message;
+
+}
+
+@section Styles {
+   @*  <link rel="stylesheet" href="~/css/account/themes.css" /> *@
+}
+
+@section Scripts {
+
+    <script>
+        const themeMap = {
+        @for (int i = 0; i < Model.Themes.Count; i++)
+        {
+            var theme = Model.Themes[i];
+            <text>"@theme.Id": "@theme.Description"</text>
+
+            @(i < Model.Themes.Count - 1 ? "," : "")
+        }
+        };
+
+        function selectTheme(id, description) {
+            // Update the visible selection
+            document.getElementById("ddlThemeSelected").textContent = description;
+
+            // Store selected value in hidden input for form submission
+            document.getElementById("SelectedThemeId").value = id;
+
+            // Set jsAction to "setTheme"
+            document.getElementById("action-input").value = "setTheme";
+
+            // Submit the form
+            document.getElementById("page-form").submit();
+        }
+    </script>
+}
+
+<form method="post" asp-page-handler="action" id="page-form" class="page-card">
+    <input type="hidden" name="jsAction" id="action-input" value="" />
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Customize Message -->
+            <div class="col-md-6 order-1 order-md-1">
+                <div class="mb-3">
+                    <h5>Customize the appearance of your app</h5>
+                    <p>Select from one of several pre-defined themes</p>
+                </div>
+            </div>
+
+            <!-- Theme Dropdown -->
+            <div class="col-md-6 order-3 order-md-2">
+                <div class="mb-3">
+                    <label asp-for="ThemeSelectorViewModel.ThemeId" class="form-label-tight"></label>
+                    <div class="form-element d-flex">
+                        <div class="dropdown-holder">
+                            <div class="dropdown">
+                                <input type="hidden" asp-for="SelectedThemeId" />
+                                <input type="hidden" asp-for="ThemeSelectorViewModel.OriginalThemeId" />
+                                <div id="ddlThemeSelected" class="dropdown-value" style="width: 160px" onclick="toggleDropdown()"></div>
+
+                                <div id="ddlTheme" class="dropdown-content" style="width: 160px">
+                                    @foreach (var theme in Model.Themes)
+                                    {
+                                        <a onclick="selectTheme('@theme.Id', '@theme.Description')">
+                                            @theme.Description
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="button-holder ps-4">
+                            <button class="button static-large-button" form="page-form" name="action" value="revertTheme" type="submit" value="Save">
+                                <span class="btn-text">Revert Theme</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Sample Textbox -->
+            <div class="col-md-6 order-2 order-md-3">
+                <div class="mb-3">
+                    <label for="sampleInput" class="form-label">Textbox Label</label>
+                    <div class="form-element">
+                        <input type="text" id="sampleInput" class="form-control textbox textbox-text textbox-large" value="Sample Text">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        window.addEventListener("DOMContentLoaded", () => {
+
+                const selectedId = document.getElementById("SelectedThemeId").value;
+
+                const selectedText = themeMap[selectedId];
+
+                if (selectedText) {
+                    document.getElementById("ddlThemeSelected").textContent = selectedText;
+                }
+                else{
+                    document.getElementById("ddlThemeSelected").textContent = "Select a Theme";
+                }
+
+
+            });
+    </script>
+</form>
+
+@section Buttons {
+
+    <div id="button-grid-desktop">
+        <div class="button-grid">
+            <div class="spacer-slot"></div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Dashboard'" value="Cancel" formnovalidate>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="save-button-group button" form="page-form" name="action" type="submit" value="save">
+                    <span class="btn-text">Save</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="save-button-group button button-shrink-text" form="page-form" name="action" type="submit" value="saveContinue">
+                    <span class="btn-text">Save & Continue</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="button-grid-mobile">
+        <div class="button-grid">
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Dashboard'" value="Cancel" formnovalidate>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="save-button-group button" form="page-form" name="action" type="submit" value="save">
+                    <span class="btn-text">Save</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="save-button-group button button-shrink-text" form="page-form" name="action" type="submit" value="saveContinue">
+                    <span class="btn-text">Save & Continue</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+}
+
+<script>
+        window.addEventListener("DOMContentLoaded", () => {
+        const selectedThemeId = document.querySelector('input[name="SelectedThemeId"]')?.value;
+        const originalThemeId = document.querySelector('input[name="ThemeSelectorViewModel.OriginalThemeId"]')?.value;
+        
+        const saveDisabled = (selectedThemeId == originalThemeId); // default for now
+        SetSaveButtonClass(saveDisabled);
+    });
+
+    function SetSaveButtonClass(saveDisabled){
+        const buttons = document.querySelectorAll(".save-button-group");
+
+        buttons.forEach(button => {
+            button.disabled = saveDisabled;
+
+            if (saveDisabled) {
+                button.classList.remove("button");
+                button.classList.add("button-disabled");
+            } else {
+                button.classList.remove("button-disabled");
+                button.classList.add("button");
+            }
+        });
+    }
+
+</script>

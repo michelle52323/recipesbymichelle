@@ -1,0 +1,179 @@
+﻿@model Recipes_Core.Pages.Recipe.IngredientGridViewModel
+
+<div class="page-container w-100">
+    <!-- Header -->
+    <div class="d-flex align-items-start">
+        <div class="d-flex">
+            <div class="drag-handle-width-desktop"></div>
+            <div class="fixed-textbox fw-bold ps-3">Qty</div>
+            <div class="fixed-textbox fw-bold ps-3">Unit</div>
+        </div>
+
+        <!-- Left container with grid -->
+        <div class="flex-grow-1">
+            <div class="row">
+                
+                <div class="col-6 fw-bold ps-4">Description<span class="required">*</span></div>
+                <div class="col-6 fw-bold ps-3">Instructions (i.e. chopped, ground)</div>
+            </div>
+        </div>
+
+        <!-- Right container with fixed-width buttons in a row -->
+        <div class="d-flex ps-3">
+            <div class="fixed-button-responsive"></div>
+            <div class="fixed-button-responsive"></div>
+        </div>
+    </div>
+
+    <div class="grid-overflow-box">
+        <div id="sortable">
+            <!-- Rows -->
+            @for (int i = 0; i < Model.IngredientViewModel.Count; i++)
+            {
+                <div class="d-flex align-items-start grid-page-row grid-page-row-height-desktop sortable-container">
+                    <div class="d-flex">
+                        <div class="drag-handle-wrapper">
+                            <div class="drag-handle drag-handle-width-desktop"></div>
+                        </div>
+                        <div class="fixed-textbox">
+                            <input type="text" name="IngredientViewModel[@i].Quantity" id="IngredientViewModel[@i].Quantity"
+                                   class="form-control textbox textbox-small textbox-text" maxlength="20"
+                                   value="@Model.IngredientViewModel[i].Quantity" />
+                        </div>
+                        <div class="fixed-textbox">
+                            <input type="text" name="IngredientViewModel[@i].Unit"
+                                   class="form-control textbox textbox-small textbox-text" maxlength="20"
+                                   value="@Model.IngredientViewModel[i].Unit" />
+                        </div>
+                    </div>
+
+                    <!-- Left container with grid -->
+                    <div class="flex-grow-1">
+                        <div class="row">
+                            <input type="hidden" name="IngredientViewModel[@i].Id" value="@Model.IngredientViewModel[i].Id" />
+                            <input type="hidden" name="IngredientViewModel[@i].SortOrder" value="@Model.IngredientViewModel[i].SortOrder" />
+
+                            <div class="col-6">
+                                <input type="text" name="IngredientViewModel[@i].Description"
+                                       class="form-control textbox textbox-large textbox-text" maxlength="50"
+                                       value="@Model.IngredientViewModel[i].Description" />
+                            </div>
+                            <div class="col-6">
+                                <input type="text" name="IngredientViewModel[@i].Instructions"
+                                       class="form-control textbox textbox-large textbox-text" maxlength="50"
+                                       value="@Model.IngredientViewModel[i].Instructions" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right container with fixed-width buttons in a row -->
+                    <div class="d-flex ps-3">
+
+                        <div class="fixed-button-responsive">
+
+                            <a href="#" role="button"
+                               class="button button-tiny-responsive"
+                               data-ingredient="@Model.IngredientViewModel[i].Description"
+                               data-id="@Model.IngredientViewModel[i].Id"
+                               data-row="@i"
+                               onclick="validateOnUpdate(this);">
+                                Save
+                            </a>
+                            <a href="#" role="button"
+                               class="button button-icon-responsive button-icon-save"
+                               data-ingredient="@Model.IngredientViewModel[i].Description"
+                               data-id="@Model.IngredientViewModel[i].Id"
+                               data-row="@i"
+                               onclick="validateOnUpdate(this);">
+                                <svg width="16" height="16" fill="currentColor"><use href="../icons/save-icon-silhouette-svgrepo-com.svg#save-icon"></use></svg>
+                            </a>
+                        </div>
+                        <div class="fixed-button-responsive">
+
+                            <a href="#" role="button"
+                               class="button button-tiny-responsive"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-ingredient="@Model.IngredientViewModel[i].Description"
+                               data-id="@Model.IngredientViewModel[i].Id">
+                                Remove
+                            </a>
+                            <a href="#" role="button"
+                               class="button button-icon-responsive button-icon-delete"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-ingredient="@Model.IngredientViewModel[i].Description"
+                               data-id="@Model.IngredientViewModel[i].Id">
+                                <svg width="16" height="16" fill="currentColor"><use href="../icons/trash.svg#trash-icon"></use></svg>
+                            </a>
+                        </div>
+
+
+                    </div>
+                </div>
+            }
+
+
+        </div>
+
+        <div class="d-flex align-items-start grid-page-add-row grid-page-row-height-desktop">
+            <div class="d-flex">
+                <div class="drag-handle-width-desktop">
+                </div>
+                <div class="fixed-textbox">
+                    <input type="text" asp-for="NewIngredientViewModel.Quantity"
+                           class="form-control textbox textbox-small textbox-text" maxlength="20" />
+                </div>
+                <div class="fixed-textbox">
+                    <input type="text" asp-for="NewIngredientViewModel.Unit"
+                           class="form-control textbox textbox-small textbox-text" maxlength="20" />
+                </div>
+            </div>
+
+            <div class="flex-grow-1">
+                <div class="row">
+                    <input type="hidden" asp-for="NewIngredientViewModel.Id" />
+                    <input type="hidden" asp-for="NewIngredientViewModel.SortOrder" />
+                    <div class="col-6">
+                        <input type="text" asp-for="NewIngredientViewModel.Description"
+                               class="form-control textbox textbox-large textbox-text" maxlength="50" />
+                    </div>
+                    <div class="col-6">
+                        <input type="text" asp-for="NewIngredientViewModel.Instructions"
+                               class="form-control textbox textbox-large textbox-text" maxlength="50" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex ps-3">
+
+                <div class="fixed-button-responsive">
+
+                    <a href="#" role="button"
+                       class="button button-tiny-responsive button-selector-add"
+                       data-recipe="@Model.NewIngredientViewModel.Description"
+                       data-id="@Model.NewIngredientViewModel.Id"
+                       onclick="validateOnAdd();">
+                        Add
+                    </a>
+                    <a href="#" role="button"
+                       class="button button-icon-responsive button-icon-add button-selector-add"
+                       data-recipe="@Model.NewIngredientViewModel.Description"
+                       data-id="@Model.NewIngredientViewModel.Id"
+                       onclick="validateOnAdd();">
+                        <svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>
+                    </a>
+                </div>
+                <div class="fixed-button-responsive">
+
+                </div>
+
+
+            </div>
+        </div>
+
+
+    </div>
+    
+
+</div>

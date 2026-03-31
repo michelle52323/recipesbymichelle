@@ -1,0 +1,119 @@
+﻿#menuToggle {
+    cursor: pointer;
+    
+}
+
+.menu-mask {
+    display: inline-block !important;
+    width: 30px !important; /* adjust to your desired size */
+    height: 30px !important;
+    margin-top: 10px !important;
+    background-color: currentColor !important;
+    /* Safari/iOS */
+    -webkit-mask: url('/icons/menu-svgrepo-com.svg') no-repeat center / contain;
+    /* Other modern browsers */
+    mask: url('/icons/menu-svgrepo-com.svg') no-repeat center / contain;
+    position: relative !important;
+    z-index: 9999 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: -250px; /* Start off-screen */
+    width: 250px;
+    height: 100vh;
+    background-image: linear-gradient(45deg, var(--dropdownContentBackgroundColor), var(--dropdownContentBackgroundColorGradient));
+    padding: 20px;
+    z-index: 10000;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+    transition: left 0.3s ease;
+    overflow-y: auto;
+}
+
+
+/* Show the menu content on hover */
+
+/* Menu Content (Hidden by Default) */
+.menu-item, .menu-item .menu-button {
+    /*position: absolute;*/
+    width: 210px;
+    font-size: 14px;
+    border: none;
+    z-index: 1;
+    
+    cursor: pointer;
+}
+
+
+
+    .menu-item .menu-button {
+
+        
+        /* background-image: linear-gradient(45deg, var(--dropdownContentBackgroundColor), var(--dropdownContentBackgroundColorGradient));*/
+        
+        display: flex;
+        align-items: center;
+        gap: 10px; /* space between icon and text */
+
+        color: var(--dropdownContentTextColor) !important;
+        padding: 7px 16px;
+        text-decoration: none;
+        background-color: transparent; /* ensures no background */
+        background-image: none; /* disables any default gradients */
+    }
+
+    /* Links inside the menu */
+    .menu-item a {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* space between icon and text */
+
+        color: var(--dropdownContentTextColor) !important;
+        padding: 7px 16px;
+        text-decoration: none;
+    }
+
+        /* Change color of menu links on hover */
+        .menu-item a:hover, .menu-item .menu-button:hover {
+            background-color: var(--dropdownHoverBackColor);
+            color: var(--dropdownHoverTextColor) !important;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 7px;
+            background-image: linear-gradient(45deg, var(--dropdownHoverBackColor), var(--dropdownHoverBackColorGradient));
+        }
+
+/* Change the background color of the menu button when the menu content is shown */
+.menu:hover .dropbtn {
+    background-color: #3e8e41;
+}
+
+.menu-icon {
+    width: 25px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.menu-text {
+    flex-grow: 1;
+    font-size: 15px;
+}
+
+@media(max-width: 550px) {
+    .menu-text {
+        font-size: 17px;
+    }
+}
+
+.menu-signout{
+    margin-top: 50px;
+}
+
+#menu-overlay {
+    position: relative;
+    z-index: 10000;
+}
+

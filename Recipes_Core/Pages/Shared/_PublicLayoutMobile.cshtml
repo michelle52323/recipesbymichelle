@@ -1,0 +1,125 @@
+﻿@using Recipes_Core.Models;
+@using Recipes_Core.Models.Entities
+@using Recipes_Core.Helpers
+@{
+
+    //Dynamic theme population
+    var themeId = ViewData["ThemeId"];
+    var themeColors = ViewData["ThemeColors"] as List<ThemeVariableColor>;
+    if (themeColors == null)
+    {
+        themeColors = new List<ThemeVariableColor>();
+    }
+    var themeMap = themeColors?
+       .Where(tvc => tvc.ThemeVariable != null)
+       .ToDictionary(
+           tvc => tvc.ThemeVariable.Description, // or .Description if that’s your intended label
+           tvc => tvc.Color
+       );
+    themeMap.TryGetValue("textBoxBorderColor", out var hexValue);
+    var textBoxBorderShadowColorHex = hexValue ?? "#dfdfdf";
+    var textBoxBorderShadowColorRgba = Helpers.Layout.HexToRgba(textBoxBorderShadowColorHex, 0.75);
+
+    bool isMobile = Convert.ToBoolean(TempData["IsMobile"] ?? false);
+    string message = TempData["MessageTemp"]?.ToString() ?? string.Empty;
+
+    //Get first name
+    var publicPages = new[] { "/SignIn", "/Account/ForgotPassword", "/Account/Register", "/Account/ResetPassword", "/Account/MeasurementSystem" };
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+    var isDashboard = currentPage?.Equals("/Dashboard", StringComparison.OrdinalIgnoreCase) ?? false;
+    var firstName = ViewData["FirstName"]?.ToString();
+}
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Recipes by Michelle</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="~/icons/favicon.png" sizes="32x32" />
+
+    <style>
+        :root {
+        @foreach (var pair in themeMap)
+        {
+            <text>--@pair.Key : @pair.Value;
+            </text>
+        } 
+        --textBoxShadowColorRgba: @textBoxBorderShadowColorRgba;
+        }
+    </style>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site-mobile.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <script src="~/js/helpers/generalFunctions.js" defer></script>
+
+</head>
+<body class="page-background page-height-mobile">
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        document.documentElement.style.setProperty('--vh', `${window.innerHeight}px`);
+    </script>
+
+    <!-- Optional top-of-page message -->
+    <div id="feedback-banner" class="feedback-banner-placeholder d-none">
+        @await Html.PartialAsync("UserControls/_FeedbackBanner")
+    </div>
+
+    <!-- Your core themed card -->
+    <div class="page-layout page-layout-mobile">
+        <div class="mobile-card">
+            <div class="card-title-mobile d-flex justify-content-between align-items-center">
+                <div class="d-flex">
+                    @if (!publicPages.Contains(currentPage))
+                    {
+                            <div class="home-icon-holder">
+                                <a class="card-text-color" href="/Dashboard">
+                                    <svg class="icon-margin" width="25" height="25" fill="currentColor">
+                                        <use href="/icons/home-1.svg#home-icon"></use>
+                                    </svg>
+                                </a>
+                            </div>
+                    }
+
+                    <div class="header-holder ps-3">
+                        @if (isDashboard && !string.IsNullOrEmpty(firstName))
+                        {
+                                <span class="welcome-name-text-mobile">Hi, @firstName</span>
+                        }
+                        else
+                        {
+                                <span class="page-title-name">@ViewData["PageTitle"]</span>
+                        }
+                    </div>
+                </div>
+                @* <div class="signout-holder">
+                    @if (!publicPages.Contains(currentPage))
+                    {
+                        @await Html.PartialAsync("UserControls/_SignOut")
+                    }
+                </div> *@
+            </div>
+            <div class="content-holder-mobile-public">
+                <div class="content-inner-mobile">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+        <div class="section-2">
+            @RenderSection("Card2", required: false)
+        </div>
+        <div class="section-3">
+            @RenderSection("Card3", required: false)
+        </div>
+    </div>
+
+    @section Scripts {
+            <partial name="_ValidationScriptsPartial" />
+    }
+</body>
+</html>

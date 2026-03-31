@@ -1,0 +1,48 @@
+# ============================================
+# .NET Core / Razor Pages .gitignore
+# Clean, safe, Michelle‑approved version
+# ============================================
+
+# --- Build Artifacts ---
+bin/
+obj/
+
+# --- User-specific files ---
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# --- IDE / Editor ---
+.vscode/
+*.code-workspace
+
+# --- Logs ---
+*.log
+
+# --- Secrets / Config ---
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+
+# --- Certificates ---
+*.pfx
+*.p12
+
+# --- EF Core ---
+Migrations/  # optional — keep if you want migrations tracked
+
+# --- Publish output ---
+/publish/
+/out/
+
+# --- OS-specific ---
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+

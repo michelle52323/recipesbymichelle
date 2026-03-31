@@ -1,0 +1,111 @@
+﻿@page
+@model Recipes_Core.Pages.SignInModel
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+
+    var bottomCardClass = "narrow-card";
+    if (preferredLayout != null)
+    {
+        bottomCardClass = preferredLayout == "mobile" ? "mobile-card" : "narrow-card";
+    }
+    ViewData["PageTitle"] = "Sign In";
+    ViewData["Message"] = Model.Message;
+    
+    
+}
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/signin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/password-toggle.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/helpers/deviceDetection.js"></script> <!-- Your helper JS -->
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById("passwordInput");
+            const toggleButton = document.getElementById("passwordToggle");
+            const svgUse = toggleButton.querySelector("use");
+
+            const isPassword = passwordInput.type === "password";
+            passwordInput.type = isPassword ? "text" : "password";
+
+            svgUse.setAttribute(
+                "href",
+                isPassword ? "icons/eye-slash.svg#eye-slash-icon" : "icons/eye.svg#eye-icon"
+            );
+        }
+    </script>
+}
+
+<form method="post" class="signin-card ">
+    
+    <div class="form-row">
+        <label asp-for="LoginUserModel.Username" class="form-label-tight"></label>
+        <span class="required">*</span>
+        <div class="form-element">
+            <input asp-for="LoginUserModel.Username" class="form-control textbox textbox-text" maxlength="50" />
+        </div>
+        <span asp-validation-for="LoginUserModel.Username" class="error-message"></span>
+        
+    </div>
+    
+    <div class="form-row">
+        <label asp-for="LoginUserModel.Password" class="form-label-tight"></label>
+        <span class="required">*</span>
+        <div class="form-element">
+            <div class="position-relative password-container password-container-width">
+                <input asp-for="LoginUserModel.Password"
+                       type="password"
+                       class="form-control textbox textbox-text pe-5"
+                       id="passwordInput"
+                       maxlength="50" />
+
+                <button type="button"
+                        class="toggle-button position-absolute top-0 end-0 me-2"
+                        id="passwordToggle"
+                        onclick="togglePasswordVisibility()">
+                    <svg class="password-icon-margin password-icon-size password-icon">
+                        <use href="icons/eye.svg#eye-icon"></use>
+                    </svg>
+                </button>
+            </div>
+
+            
+        </div>
+        <span asp-validation-for="LoginUserModel.Password" class="error-message"></span>
+    </div>
+
+    
+    
+    <div class="form-row d-flex justify-content-center align-items-center">
+        <button class="button static-large-button" type="submit">Sign In</button>
+    </div>
+
+    
+</form>
+
+@section Card2 {
+    <div class="@bottomCardClass card-top-padding">
+        <div class="content-holder-short-card d-block mx-auto row justify-content-center">
+            <div class="col-12 text-center">Forgot Password?</div>
+            <div class="col-12 text-center">
+                <a href="Account/ForgotPassword">Click here to reset password</a>
+            </div>
+        </div>
+    </div>
+    
+}
+
+@section Card3 {
+    <div class="@bottomCardClass card-top-padding">
+        <div class="content-holder-short-card d-block mx-auto row justify-content-center">
+            <div class="col-12 text-center">Interested in signing up</div>
+            <div class="col-12 text-center">
+                <a href="/Account/Register">Register for Online Access</a>
+            </div>
+        </div>
+    </div>
+}
+

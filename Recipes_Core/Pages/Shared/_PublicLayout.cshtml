@@ -1,0 +1,107 @@
+﻿@using Recipes_Core.Models;
+@using Recipes_Core.Models.Entities
+@using Recipes_Core.Helpers
+@{
+
+    //Dynamic theme population
+    var themeId = ViewData["ThemeId"];
+    var themeColors = ViewData["ThemeColors"] as List<ThemeVariableColor>;
+    var themeMap = themeColors?
+       .Where(tvc => tvc.ThemeVariable != null)
+       .ToDictionary(
+           tvc => tvc.ThemeVariable.Description, // or .Description if that’s your intended label
+           tvc => tvc.Color
+       );
+    themeMap.TryGetValue("textBoxBorderColor", out var hexValue);
+    var textBoxBorderShadowColorHex = hexValue ?? "#dfdfdf";
+    var textBoxBorderShadowColorRgba = Helpers.Layout.HexToRgba(textBoxBorderShadowColorHex, 0.75);
+    var isRegisterPage = Context.Request.Path.Value?.ToLower().Contains("register") ?? false;
+
+
+}
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Recipes by Michelle</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="~/icons/favicon.png" sizes="32x32" />
+
+    <style>
+        :root {
+            @foreach (var pair in themeMap)
+            {
+                <text>--@pair.Key: @pair.Value;</text>
+            } 
+            --textBoxShadowColorRgba: @textBoxBorderShadowColorRgba;
+        }
+    </style>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <script src="~/js/helpers/generalFunctions.js" defer></script>
+
+
+</head>
+<body class="page-background page-background-scroll">
+    @RenderSection("Scripts", required: false)
+
+    <!-- Optional top-of-page message -->
+    <div class="feedback-banner-placeholder">
+        @await Html.PartialAsync("UserControls/_FeedbackBanner")
+    </div>
+    
+
+    <!-- Your core themed card -->
+    <div class="page-layout page-layout-margin">
+        <div class="narrow-card @(isRegisterPage ? "register-scroll-padding" : "")">
+            <div class="home-icon-holder card-title card-title-desktop header-holder">
+                @ViewData["PageTitle"]
+            </div>
+
+            <div class="content-holder-narrow">
+                @RenderBody()
+            </div>
+        </div>
+        <div class="section-2">
+            @RenderSection("Card2", required: false)            
+        </div>
+        <div class="section-3">
+            @RenderSection("Card3", required: false)
+        </div>
+    </div>
+    
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+
+        
+
+    }
+
+    @* <script>
+        (function () {
+            const pageName = window.location.pathname.toLowerCase();
+            const scrollPadding = pageName.includes("register");
+
+            if (scrollPadding) {
+                // Apply immediately before DOMContentLoaded
+                const observer = new MutationObserver(() => {
+                    const cards = document.querySelectorAll(".narrow-card");
+                    if (cards.length > 0) {
+                        cards.forEach(card => card.style.marginLeft = "15px");
+                        observer.disconnect();
+                    }
+                });
+
+                observer.observe(document.documentElement, { childList: true, subtree: true });
+            }
+        })();
+    </script>
+ *@
+
+</body>
+</html>

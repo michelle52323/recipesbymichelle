@@ -1,0 +1,199 @@
+﻿@page
+@model Recipes_Core.Pages.Recipe.NameModel
+@using System.Security.Claims;
+@using System.Text.Json;
+@using Recipes_Core.Helpers;
+
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+
+    ViewData["Message"] = Model.Message;
+    ViewData["PageTitle"] = "Basic Info";
+    if (Model.IsAddMode)
+        ViewData["PageTitle"] = "Add New Recipe";
+    else
+    {
+        var titleRecipeDesktop = "Recipe: " + Model.AddEditRecipeViewModel.Name;
+        var titleRecipeMobile = Model.AddEditRecipeViewModel.Name;
+        ViewData["PageTitle"] = preferredLayout == "desktop" ? titleRecipeDesktop : titleRecipeMobile;
+
+    }
+
+
+
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/radio.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="~/js/helpers/jsMeasurement.js"></script>
+    <script src="~/js/helpers/scrollFunctions.js"></script>
+
+    <script>
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const navigateId = urlParams.get('id');
+
+    </script>
+}
+
+@section ProgressBar {
+    @Html.Partial("UserControls/_ProgressBar")
+}
+
+
+<form method="post" id="page-form" class="page-card">
+    <input type="hidden" asp-for="IsAddMode" />
+    <div class="page-container row">
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="AddEditRecipeViewModel.Name" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <div class="form-element">
+                <input asp-for="AddEditRecipeViewModel.Name" class="form-control textbox textbox-large textbox-text" maxlength="50" />
+            </div>
+            <span asp-validation-for="AddEditRecipeViewModel.Name" class="error-message"></span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="AddEditRecipeViewModel.Description" class="form-label-tight"></label>
+            <div class="form-element">
+                <textarea asp-for="AddEditRecipeViewModel.Description"
+                          class="form-control textarea textbox-large textarea-text"
+                          maxlength="500"
+                          rows="4">
+                </textarea>
+            </div>
+            <span class="error-message-placeholder-height">&nbsp;</span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="AddEditRecipeViewModel.ShowAbbreviations" class="form-label-tight"></label>
+            <div class="form-element form-row-130">
+                <div class="radio-holder-vertical">
+                    <ul>
+                        <li>
+                            <input type="radio" asp-for="AddEditRecipeViewModel.ShowAbbreviations" value="true" id="showYes" />
+                            <span class="check"></span>
+                            <label for="showYes">Show Abbreviations</label>
+                        </li>
+                        <li>
+                            <input type="radio" asp-for="AddEditRecipeViewModel.ShowAbbreviations" value="false" id="showNo" />
+                            <span class="check"></span>
+                            <label for="showNo">Show Full Unit</label>
+                        </li>
+                    </ul>
+                    <span class="ps-3 d-block">
+                        Used to determine layout preference
+                    </span>
+                    <span id="layoutPreferenceText" class="ps-3 d-block"></span>
+                </div>
+
+            </div>
+            <span class="error-message-placeholder-height">&nbsp;</span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="AddEditRecipeViewModel.RecipeVisibility" class="form-label-tight"></label>
+            <div class="form-element">
+                <div class="radio-holder-vertical">
+                    <ul>
+                        <li>
+                            <input type="radio" asp-for="AddEditRecipeViewModel.RecipeVisibility" value="MeOnly" id="visibleMe" />
+                            <span class="check"></span>
+                            <label for="visibleMe">Me Only</label>
+                        </li>
+                        <li>
+                            <input type="radio" asp-for="AddEditRecipeViewModel.RecipeVisibility" value="AllUsers" id="visibleAll" />
+                            <span class="check"></span>
+                            <label for="visibleAll">All Users</label>
+                        </li>
+                    </ul>
+                    <span class="ps-3 d-block">
+                        Enables recipe to be searchable by other users
+                    </span>
+
+                </div>
+                <span class="error-message-placeholder-height">&nbsp;</span>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+
+    window.userMeasurementSystem = "@User.FindFirst("MeasurementSystem")?.Value";
+    // Map the measurement system to display text
+    const layoutPreferenceMap = {
+        "Imperial": "Abbreviatons (oz, tsp, etc...) <br/>Full Unit (ounce, teaspoon, etc...)",
+        "Metric": "Abbreviatons (ml, g, etc...) <br/>Full Unit (milliliter, gram, etc...)"
+    };
+
+    // Get the span element
+    const layoutSpan = document.getElementById("layoutPreferenceText");
+    //const layoutSpan = $("#layoutPreferenceText");
+
+    // Populate the span with the corresponding text
+    if (window.userMeasurementSystem=="Imperial") {
+        const displayText = layoutPreferenceMap[window.userMeasurementSystem] || "Unknown preference";
+        layoutSpan.innerHTML = displayText;
+    }
+    else if (window.userMeasurementSystem=="Metric") {
+        const displayText = layoutPreferenceMap[window.userMeasurementSystem] || "Unknown preference";
+                layoutSpan.innerHTML = displayText;
+    }
+
+</script>
+
+@section Buttons {
+
+    <div id="button-grid-desktop">
+        <div class="button-grid">
+            <div class="spacer-slot"></div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Recipe/MyRecipes'" value="" formnovalidate>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button" form="page-form" name="action" type="submit" value="Save">
+                    <span class="btn-text">Save</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button" form="page-form" name="action" type="submit" value="SaveContinue">
+                    <div class="next-button">
+                        <span>Next</span>
+                        <div class="next-button-arrow-mask"></div>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+    </div>
+    <div id="button-grid-mobile">
+        <div class="button-grid">
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Recipe/MyRecipes'" value="" formnovalidate>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button" form="page-form" name="action" type="submit" value="Save">
+                    <span class="btn-text">Save</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button" form="page-form" name="action" type="submit" value="SaveContinue">
+                    <div class="next-button">
+                        <span>Next</span>
+                        <div class="next-button-arrow-mask"></div>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+}

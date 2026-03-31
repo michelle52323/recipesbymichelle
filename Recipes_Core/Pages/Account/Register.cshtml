@@ -1,0 +1,459 @@
+﻿@page
+@model Recipes_Core.Pages.Account.RegisterModel
+@using System.Security.Claims;
+
+
+
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+
+    var bottomCardClass = "narrow-card";
+    if (preferredLayout != null)
+    {
+        bottomCardClass = preferredLayout == "mobile" ? "mobile-card" : "narrow-card register-scroll-padding";
+    }
+    ViewData["PageTitle"] = "Register";
+    ViewData["Message"] = Model.Message;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/register.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/password-toggle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/password-meter.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/textbox-icon.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/radio.css" asp-append-version="true" />
+}
+
+@section Scripts {
+
+    <script>
+
+        // const genderMap = {
+        // for (int i = 0; i < Model.Genders.Count; i++)
+        // {
+        //     var gender = Model.Genders[i];
+        //     <text>"gender.Id": "gender.Description"</text>
+
+        //     (i < Model.Genders.Count - 1 ? "," : "")
+        // }
+        // };
+
+
+        // function selectGender(id, description) {
+        //     // Update the visible selection
+        //     document.getElementById("ddlGenderSelected").textContent = description;
+
+        //     // Optional: Store selected value in a hidden input for form submission
+        //     document.getElementById("RegisterViewModel_GenderId").value = id;
+
+        //     // Hide dropdown after selection
+        //     //document.getElementById("ddlGender").style.display = "none";
+        //     //$('.dropdown-content').css('display', 'none');
+
+        //  }
+
+        async function checkEmailAvailability() {
+
+            var email = document.getElementById("RegisterViewModel_Email").value.trim();
+             //var emailOriginal = document.getElementById("RegisterViewModel_OriginalEmail").value.trim();
+             validationSpan = document.querySelector('[data-valmsg-for="RegisterViewModel.Email"]');
+             var emailIsValid = document.getElementById("RegisterViewModel_EmailIsValid");
+
+            try {
+                const response = await fetch("/Handlers/RegisterEmailHandler", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ email })
+                })
+
+                const data = await response.json();
+
+                if (email.length >= 1){
+                    if(response.ok){
+
+                         if (data.available) {
+                            $("#email-available").show();
+                            $("#email-not-available").hide();
+                            emailIsValid.value = "true";
+                            validationSpan.innerHTML = "";
+
+                        } else {
+                            $("#email-not-available").show();
+                            $("#email-available").hide();
+                            emailIsValid.value = "false";
+                            validationSpan.innerHTML = "Email taken.  Please enter another email.";
+                        }
+
+                    }
+                }
+                else{
+                        $("#email-not-available").hide();
+                        $("#email-available").hide();
+                        emailIsValid.value = "true";
+                        validationSpan.innerHTML = "";
+                }
+
+                const result = await response.json();
+                console.log("Available:", result.available);
+
+                // Optional: trigger UI update or validation state here
+            } catch (err) {
+                console.error("Validation failed:", err);
+
+                // Optional: fallback behavior or graceful error display
+            }
+        }
+
+        async function checkUserNameAvailability() {
+
+            var username = document.getElementById("RegisterViewModel_UserName").value.trim();
+             //var usernameOriginal = document.getElementById("RegisterViewModel_OriginalUserName").value.trim();
+             validationSpan = document.querySelector('[data-valmsg-for="RegisterViewModel.UserName"]');
+             var usernameIsValid = document.getElementById("RegisterViewModel_UserNameIsValid");
+
+            try {
+                const response = await fetch("/Handlers/RegisterUserNameHandler", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ username })
+                })
+
+                const data = await response.json();
+
+                if (username.length >= 1){
+                    if(response.ok){
+
+                        if (data.available) {
+                            $("#username-available").show();
+                            $("#username-not-available").hide();
+                            usernameIsValid.value = "true";
+                            validationSpan.innerHTML = "";
+                            document.querySelector('.username-row').classList.remove('expanded-row');
+                            document.querySelector('.username-row').classList.add('closed-row');
+
+                        } else {
+                            $("#username-not-available").show();
+                            $("#username-available").hide();
+                            usernameIsValid.value = "false";
+                            validationSpan.innerHTML = "Username taken.  Please enter another username.";
+                            document.querySelector('.username-row').classList.add('expanded-row');
+                            document.querySelector('.username-row').classList.remove('closed-row');
+                        }
+
+                    }
+                }
+                else{
+                        $("#username-not-available").hide();
+                        $("#username-available").hide();
+                        usernameIsValid.value = "true";
+                        validationSpan.innerHTML = "";
+                        document.querySelector('.username-row').classList.remove('expanded-row');
+                        document.querySelector('.username-row').classList.add('closed-row');
+                }
+
+                const result = await response.json();
+                console.log("Available:", result.available);
+
+                // Optional: trigger UI update or validation state here
+            } catch (err) {
+                console.error("Validation failed:", err);
+
+                // Optional: fallback behavior or graceful error display
+            }
+        }
+
+        function togglePasswordVisibility(passwordIdentifier) {
+            const passwordInput = document.getElementById(passwordIdentifier + "PasswordInput");
+            const toggleButton = document.getElementById(passwordIdentifier + "PasswordToggle");
+            const svgUse = toggleButton.querySelector("use");
+
+            const isPassword = passwordInput.type === "password";
+            passwordInput.type = isPassword ? "text" : "password";
+
+            svgUse.setAttribute(
+                "href",
+                isPassword ? "/icons/eye-slash.svg#eye-slash-icon" : "/icons/eye.svg#eye-icon"
+            );
+        }
+
+    </script>
+}
+
+<form method="post" asp-page-handler="action" id="page-form" class="page-card">
+
+    <div class="register-card page-container">
+        <div class="page-item username-row closed-row">
+            <label asp-for="RegisterViewModel.UserName" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <input type="hidden" asp-for="RegisterViewModel.UserNameIsValid" />
+            <div class="form-element">
+                <div class="position-relative textbox-icon-container textbox-icon-container-width">
+                    <input asp-for="RegisterViewModel.UserName" class="form-control textbox textbox-large textbox-text pe-5" onBlur="checkUserNameAvailability()" maxlength="50" />
+                    <div id="username-status" class="available-status textbox-icon position-absolute top-0 end-0 me-3">
+                        <div id="username-available" style="display:none">
+                            <svg class="password-icon-margin" width="20" height="20" fill="currentColor"><use href="/icons/success-standard-filled-svgrepo-com.svg#success-icon"></use></svg>
+                        </div>
+                        <div id="username-not-available" style="display:none">
+                            <svg class="password-icon-margin" width="20" height="20" fill="currentColor"><use href="/icons/namur-failure-filled-svgrepo-com.svg#failure-icon"></use></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span asp-validation-for="RegisterViewModel.UserName" class="error-message"></span>
+        </div>
+
+        <div class="page-item closed-row">
+            <label asp-for="RegisterViewModel.Email" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <input type="hidden" asp-for="RegisterViewModel.EmailIsValid" />
+            <div class="form-element">
+                <div class="position-relative textbox-icon-container textbox-icon-container-width">
+                    <input asp-for="RegisterViewModel.Email" class="form-control textbox textbox-large textbox-text pe-5" onBlur="checkEmailAvailability()" maxlength="50" />
+                    <div id="email-status" class="available-status textbox-icon position-absolute top-0 end-0 me-3">
+                        <div id="email-available" style="display:none">
+                            <svg class="password-icon-margin" width="20" height="20" fill="currentColor"><use href="/icons/success-standard-filled-svgrepo-com.svg#success-icon"></use></svg>
+                        </div>
+                        <div id="email-not-available" style="display:none">
+                            <svg class="password-icon-margin" width="20" height="20" fill="currentColor"><use href="/icons/namur-failure-filled-svgrepo-com.svg#failure-icon"></use></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span asp-validation-for="RegisterViewModel.Email" class="error-message"></span>
+        </div>
+        <div class="page-item closed-row">
+            <label asp-for="RegisterViewModel.FirstName" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <div class="form-element">
+                <input asp-for="RegisterViewModel.FirstName" class="form-control textbox textbox-large textbox-text" maxlength="50" />
+            </div>
+            <span asp-validation-for="RegisterViewModel.FirstName" class="error-message"></span>
+        </div>
+        <div class="page-item-tall closed-row strength-meter-row">
+            <label asp-for="RegisterViewModel.Password" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <div class="form-element">
+                <div class="position-relative password-container textbox-large">
+                    <input asp-for="RegisterViewModel.Password"
+                           type="password"
+                           class="form-control textbox textbox-large textbox-text pe-5"
+                           id="newPasswordInput"
+                           maxlength="50" />
+
+                    <button type="button"
+                            class="toggle-button position-absolute top-0 end-0 me-2"
+                            id="newPasswordToggle"
+                            onclick="togglePasswordVisibility('new')">
+                        <svg class="password-icon-margin password-icon-size password-icon">
+                            <use href="/icons/eye.svg#eye-icon"></use>
+                        </svg>
+                    </button>
+                </div>
+
+
+            </div>
+            <span asp-validation-for="RegisterViewModel.Password" class="error-message"></span>
+            <div class="strength-meter-casing">
+                <div id="strengthMeter"><div class="strength-level"></div></div>
+                <p id="strengthText"></p>
+            </div>
+        </div>
+
+        <div class="page-item closed-row">
+            <label asp-for="RegisterViewModel.ConfirmPassword" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <div class="form-element">
+                <div class="position-relative password-container textbox-large">
+                    <input asp-for="RegisterViewModel.ConfirmPassword"
+                           type="password"
+                           class="form-control textbox textbox-large textbox-text pe-5"
+                           id="confirmPasswordInput"
+                           maxlength="50" />
+
+                    <button type="button"
+                            class="toggle-button position-absolute top-0 end-0 me-2"
+                            id="confirmPasswordToggle"
+                            onclick="togglePasswordVisibility('confirm')">
+                        <svg class="password-icon-margin password-icon-size password-icon">
+                            <use href="/icons/eye.svg#eye-icon"></use>
+                        </svg>
+                    </button>
+                </div>
+
+
+            </div>
+            <span asp-validation-for="RegisterViewModel.ConfirmPassword" class="error-message"></span>
+        </div>
+
+
+        <div class="form-row d-flex justify-content-center align-items-center">
+            <button class="button" form="page-form" name="action" type="submit" value="Save">
+                <span class="btn-text">Register</span>
+            </button>
+        </div>
+
+    </div>
+
+
+
+
+
+
+
+    <script type="text/javascript">
+        window.addEventListener("DOMContentLoaded", () => {
+
+            // const selectedId = document.getElementById("RegisterViewModel_GenderId").value;
+
+            // const selectedText = genderMap[selectedId];
+
+            // if (selectedText) {
+            //     document.getElementById("ddlGenderSelected").textContent = selectedText;
+            // }
+            // else {
+            //     document.getElementById("ddlGenderSelected").textContent = "Select ...";
+            // }
+
+
+            var usernameIsValid = document.getElementById("RegisterViewModel_UserNameIsValid");
+            var username = document.getElementById("RegisterViewModel_UserName").value.trim();
+
+            if (username.length >= 1) {
+                if (usernameIsValid.value.toLowerCase() == "true") {
+                    $("#username-available").show();
+                }
+                else {
+                    $("#username-not-available").show();
+                    document.querySelector('[data-valmsg-for="RegisterViewModel.UserName"]').innerHTML = "Username taken.  Please enter another username.";
+                }
+            }
+            else {
+                $("#username-available").hide();
+                $("#username-not-available").hide();
+            }
+
+            var emailIsValid = document.getElementById("RegisterViewModel_EmailIsValid");
+            var email = document.getElementById("RegisterViewModel_Email").value.trim();
+
+            if (email.length >= 1) {
+                if (emailIsValid.value.toLowerCase() == "true") {
+                    $("#email-available").show();
+                }
+                else {
+                    $("#email-not-available").show();
+                    document.querySelector('[data-valmsg-for="RegisterViewModel.Email"]').innerHTML = "Email taken.  Please enter another email.";
+                }
+            }
+            else {
+                $("#email-available").hide();
+                $("#email-not-available").hide();
+            }
+
+
+            console.log("DOMContentLoaded fired");
+
+        });
+
+
+
+
+        $(document).ready(function () {
+
+            $('#strengthMeter .strength-level').css({
+                width: "0%",
+                transition: "width 0.3s ease"
+            });
+
+
+            $('#newPasswordInput').on('input', function () {
+                const password = $(this).val();
+                const result = computeStrength(password);
+                updateStrengthMeter(result);
+            });
+
+            function computeStrength(password) {
+
+                // Blank password → inactive state
+                if (!password || password.length === 0) {
+                    return {
+                        score: -1,
+                        label: "",
+                        color: "lightgray",
+                        width: "0%"
+                    };
+                }
+
+                let s = 0;
+
+                // Base scoring rules
+                if (password.length >= 8) s++;
+                if (/[A-Z]/.test(password)) s++;
+                if (/[0-9]/.test(password)) s++;
+                if (/[^A-Za-z0-9]/.test(password)) s++;
+
+                // Length-based overrides (React logic)
+                if (password.length === 1) {
+                    s = 0;
+                }
+                else if (password.length <= 3) {
+                    s = Math.min(s, 1);
+                }
+                else if (password.length <= 5) {
+                    s = Math.min(s, 2);
+                }
+
+                const labels = ["Very Weak", "Weak", "Fair", "Good", "Strong"];
+                const colors = ["#d9534f", "#f0ad4e", "#f7e463", "#5bc0de", "#5cb85c"];
+
+                // Width logic (React formula)
+                const width = `${((s + 1) / 5) * 100}%`;
+
+                return {
+                    score: s,
+                    label: labels[s],
+                    color: colors[s],
+                    width
+                };
+            }
+
+            function updateStrengthMeter({ score, label, color, width }) {
+
+                // Update bar width + color (with animation from CSS)
+                $('#strengthMeter .strength-level').css({
+                   width: width,
+                   backgroundColor: color,
+                   transition: "width 0.3s ease"
+               });
+
+                // Only show text when score >= 0
+                if (score >= 0) {
+                    $('#strengthText').text(label);
+                } else {
+                    $('#strengthText').text("");
+                }
+            }
+        });
+
+
+    </script>
+
+</form>
+
+@section Card2 {
+    <div class="@bottomCardClass card-top-padding">
+        <div class="content-holder-short-card d-block mx-auto row justify-content-center">
+            <div class="col-12 text-center">Have an account?</div>
+            <div class="col-12 text-center">
+                <a href="/Signin">Click here to sign in</a>
+            </div>
+        </div>
+    </div>
+
+}
+

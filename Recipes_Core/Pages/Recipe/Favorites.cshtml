@@ -1,0 +1,234 @@
+﻿@page
+@model Recipes_Core.Pages.Recipe.FavoritesModel
+@using System.Security.Claims;
+
+@{
+    ViewData["PageTitle"] = "Favorites";
+    ViewData["Message"] = Model.Message;
+    var preferredLayout = Request.Cookies["preferredLayout"];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recipe/my-recipes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/grid-layout.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="~/js/helpers/scrollFunctions.js"></script>
+
+    <script>
+        //New sortable code for mobile
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const isMobile = "ontouchstart" in window; // Detect touch-enabled devices
+
+            document.querySelectorAll("input, textarea, button").forEach((element) => {
+                element.addEventListener("pointerdown", function (event) {
+                    event.stopPropagation(); // Prevents Sortable from detecting clicks inside textboxes
+                });
+
+                element.addEventListener("dragstart", function (event) {
+                    event.preventDefault(); // Fully blocks dragging behavior inside inputs
+                });
+            });
+
+
+            new Sortable(document.getElementById("sortable"), {
+                animation: 250,
+                handle: isMobile ? ".mobile-drag-handle-wrapper" : ".drag-handle-wrapper", // Mobile uses `.mobile-drag-handle`, PC uses `.drag-handle`
+                ghostClass: "sortable-ghost", // Ensures dragged item visibility
+                fallbackOnBody: true,
+                swapThreshold: 0.5, // Helps define the placeholder behavior
+                draggable: ".sortable-container", // Ensures inputs are
+                scroll: document.querySelector(".grid-overflow-box"), // Limits scroll to the sortable container
+                scrollSensitivity: 30, // Reacts faster when dragging near edges
+                scrollSpeed: 10, // Smooth movement while dragging
+                 onEnd: function () {
+                    if (!document.getElementById("sortable").hasAttribute("data-disabled")) {
+                        onUpdateSortOrder(); // Ensures sorting updates only happen when pinch-to-zoom is NOT active
+                    }
+                }
+
+            });
+
+            document.addEventListener("dragover", function (event) {
+                let scrollContainer = document.querySelector(".grid-overflow-box");
+
+                // Prevent scrolling if hovering over a text input field
+                if (event.target.matches("input, textarea")) {
+                    scrollContainer.style.overflowY = "hidden"; // Temporarily disable scroll
+                    return;
+                }
+
+                scrollContainer.style.overflowY = "auto"; // Restore scroll when not over input
+
+                // Scroll normally if not over a textbox
+                if (event.clientY < 150) {
+                    scrollContainer.scrollBy(0, -10);
+                } else if (event.clientY > window.innerHeight - 150) {
+                    scrollContainer.scrollBy(0, 10);
+                }
+            });
+
+            // Apply to your description elements
+            //truncateText(".column-content", 100); // Adjust `100` to your preferred length
+        });
+
+        function onUpdateSortOrder() {
+            const rows = document.querySelectorAll('.sortable-container');
+
+            rows.forEach((row, index) => {
+                const sortInput = row.querySelector('input[name^="FavoritesViewModel"][name$=".SortOrder"]');
+                if (sortInput) {
+                    sortInput.value = index+1;
+                }
+            });
+
+            submitSortForm();
+        }
+
+        function submitSortForm() {
+
+            const form = document.getElementById('page-form');
+            const actionInput = document.getElementById('action-input');
+            actionInput.value = 'sort'; // set action manually
+
+            form.submit();
+
+        }
+
+        //Modal dialogs
+        function onDeleteClick(selectedId) {
+            // Set the action
+            document.getElementById("action-input").value = "delete";
+
+            // Set the recipe ID
+            //selectedId = document.getElementById("recipeIdInput").value; // Replace with your logic
+            document.getElementById("recipe-id-input").value = selectedId;
+
+            // Submit the form
+            document.getElementById("page-form").submit();
+        }
+
+
+
+
+
+    </script>
+}
+
+<form method="post" id="page-form" class="page-card">
+
+    <input type="hidden" name="jsAction" id="action-input" value="" />
+    <input type="hidden" name="recipeId" id="recipe-id-input" value="" />
+
+    @if (preferredLayout == "desktop")
+    {
+        @Html.Partial("Recipe/_FavoritesDesktop", Model.FavoritesViewModel)
+    }
+    else if (preferredLayout == "mobile")
+    {
+        @Html.Partial("Recipe/_FavoritesMobile", Model.FavoritesViewModel)
+    }
+
+</form>
+
+<div class="section-modals">
+
+    <!-- _DeleteModal.cshtml -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content theme-modal">
+                <div class="modal-header dialog-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body dialog-text">
+                    Are you sure you want to delete recipe <span id="recipeNamePlaceholder"></span>?
+                    <input type="hidden" id="recipeIdInput" />
+                </div>
+                <div class="modal-footer dialog-text">
+                    <button type="button" class="button button-modal" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="button button-modal" id="confirmDeleteBtn" onclick="onDeleteClick();">Yes, Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+@section Buttons {
+
+    <div id="button-grid-desktop">
+        <div class="button-grid">
+            <div class="spacer-slot"></div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Dashboard'" value="" formnovalidate>
+                    <span class="btn-text">Dashboard</span>
+                </button>
+            </div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Recipe/Name'" value="" formnovalidate>
+                    <div class="add-button">
+                        <svg width="23" height="23" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>
+                        <span>Recipe</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="button-grid-mobile">
+        <div class="button-grid">
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Dashboard'" value="" formnovalidate>
+                    <span class="btn-text">Dashboard</span>
+                </button>
+            </div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Recipe/Name'" value="" formnovalidate>
+                    <div class="add-button">
+                        <svg width="23" height="23" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>
+                        <span>Recipe</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const deleteModal = document.getElementById('deleteModal');
+
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+      const trigger = event.relatedTarget;
+
+      const recipeName = trigger.getAttribute('data-recipe');
+      const recipeId = trigger.getAttribute('data-id');
+
+      // Inject into modal
+      deleteModal.querySelector('#recipeNamePlaceholder').textContent = recipeName;
+      deleteModal.querySelector('#recipeIdInput').value = recipeId;
+    });
+
+
+    let lastWidth = window.innerWidth;
+
+    window.addEventListener('resize', () => {
+        const currentWidth = window.innerWidth;
+        const delta = Math.abs(currentWidth - lastWidth);
+
+        if (delta > 50) {
+            console.log(`Reloading due to significant resize: Δ${delta}px`);
+            location.reload();
+        }
+
+        lastWidth = currentWidth;
+    });
+
+</script>

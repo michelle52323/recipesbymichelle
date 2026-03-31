@@ -1,0 +1,44 @@
+﻿@{
+    var publicPages = new[] { "/SignIn", "/Account/ForgotPassword", "/Account/Register", "/Account/ResetPassword", "/Account/MeasurementSystem" };
+    var systemPages = new[] { "/Privacy", "/Index", "/Error" };
+    var page = ViewContext.RouteData.Values["page"]?.ToString();
+
+
+    if (page == "/DetectDevice")
+    {
+        return;
+    }
+
+    if (publicPages.Contains(page))
+    {
+        //Layout = "~/Pages/Shared/_PublicLayout.cshtml";
+        var layoutCookie = Context.Request.Cookies["preferredLayout"];
+        Layout = layoutCookie switch
+        {
+            "mobile" => "~/Pages/Shared/_PublicLayoutMobile.cshtml",
+            "desktop" => "~/Pages/Shared/_PublicLayout.cshtml",
+            _ => "~/Pages/Shared/_PublicLayout.cshtml"
+        };
+    }
+    else if (systemPages.Contains(page))
+    {
+        var layoutCookie = Context.Request.Cookies["preferredLayout"];
+        Layout = layoutCookie switch
+        {
+            "mobile" => "~/Pages/Shared/_Layout.cshtml",
+            "desktop" => "~/Pages/Shared/_Layout.cshtml",
+            _ => "~/Pages/Shared/_Layout.cshtml"
+        };
+    }
+    else
+    {
+        var layoutCookie = Context.Request.Cookies["preferredLayout"];
+        Layout = layoutCookie switch
+        {
+            "mobile" => "~/Pages/Shared/_MobileLayout.cshtml",
+            "desktop" => "~/Pages/Shared/_DesktopLayout.cshtml",
+            _ => "~/Pages/Shared/_PublicLayout.cshtml"
+        };
+    }
+
+}

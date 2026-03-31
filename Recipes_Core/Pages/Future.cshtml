@@ -1,0 +1,29 @@
+﻿@page
+@model Recipes_Core.Pages.FutureModel
+@using System.Security.Claims;
+@using System.Text.Json;
+@using Recipes_Core.Helpers;
+
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+    ViewData["PageTitle"] = "Coming Soon...";
+    ViewData["Message"] = Model.Message;
+
+
+
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recipe/ingredients.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/grid-layout.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="~/js/helpers/jsMeasurement.js"></script>
+    <script src="~/js/helpers/scrollFunctions.js"></script>
+}
+
+<h1>Under Construction</h1>
+<h5>Stay tuned for some of our future plans.  Favorites and being able to search other's recipes is currently under construction.  We hope to have it complete by the end of November.</h5>

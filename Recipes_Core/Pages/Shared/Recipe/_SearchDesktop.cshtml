@@ -1,0 +1,67 @@
+﻿@model Recipes_Core.Models.ViewModels.Recipe.SearchViewModel
+@using Recipes_Core.Helpers
+
+@{
+    var UrlNormalizedSearchTerm = UrlHelper.ToUrlFriendly(Model.SearchPhrase);
+    var ViewUrlQueryString = "&isSearch=yes&searchPhrase=" + UrlNormalizedSearchTerm;
+    Model.SearchPhrase = UrlHelper.FromUrlFriendly(Model.SearchPhrase);
+    
+}
+
+<div class="page-container w-100">
+    <div class="d-flex pb-3">
+        <input asp-for="SearchPhrase" type="text" class="form-control textbox textbox-large textbox-text" />
+        <div class="ps-3">
+            <button class="button button-icon-responsive button-icon-search" form="page-form" name="action" type="submit" value="Search">
+                <span class="btn-text">
+                    <svg width="18" height="18" fill="currentColor"><use href="../icons/search-svgrepo-com.svg#search"></use></svg>
+                </span>
+            </button>
+        </div>
+
+    </div>
+
+    @if (Model.SearchAttempted)
+    {
+        <div>
+            @if (Model.RecipeResults.Count == 0)
+            {
+                <div class="empty-grid">
+                    No recipes found. Please try another search.
+                </div>
+            }
+            else
+            {
+                <div class="grid-overflow-box gof-tall">
+                    @for (int i = 0; i < Model.RecipeResults.Count; i++)
+                    {
+                        <div class="grid-page-row grid-page-row-height-desktop d-flex">
+                            <div class="col-5 truncate-two-lines">@Model.RecipeResults[i].Name</div>
+                            <div class="col-5 truncate-two-lines">@Model.RecipeResults[i].Description</div>
+                            <div class="col-1">
+                                <a class="button button-tiny-responsive" onclick="window.location.href='/Recipe/View?id=@Model.RecipeResults[i].Id@ViewUrlQueryString'" formnovalidate>View</a>
+                                <a class="button button-icon-responsive button-icon-view" onclick="window.location.href='/Recipe/View?id=@Model.RecipeResults[i].Id@ViewUrlQueryString'" formnovalidate>
+                                    <svg width="25" height="25" fill="currentColor"><use href="../icons/eye.svg#eye-icon"></use></svg>
+                                </a>
+                            </div>
+                            <div class="col-1">
+
+                            </div>
+                            
+                        </div>
+                    }
+                </div>
+
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-grid">
+            No search yet—use the bar above to explore recipes from fellow creators.
+        </div>
+    }
+
+    
+</div>

@@ -1,0 +1,27 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+    Layout = null;
+}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Detect if layout cookie is already set
+        if (!document.cookie.includes('preferredLayout')) {
+            const isTouchScreen = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            const isPortrait = window.innerWidth < window.innerHeight;
+            const isNarrow = window.innerWidth < 981;
+
+            const layout = (isTouchScreen && (isPortrait || isNarrow)) ? 'mobile' : 'desktop';
+            const thirtyDaysFromNow = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toUTCString();
+            document.cookie = `preferredLayout=${layout}; path=/; expires=${thirtyDaysFromNow}`;
+        }
+
+        // Redirect after cookie is set
+        window.location.href = "/SignIn";
+    });
+</script>
+
+
+

@@ -1,0 +1,239 @@
+﻿@model Recipes_Core.Pages.Recipe.StepGridViewModel
+@using Recipes_Core.Helpers;
+@using Microsoft.AspNetCore.Html;
+
+<div class="page-container w-100">
+    <!-- Header -->
+    <div class="d-flex align-items-start">
+        <div class="d-flex">
+            <div class="drag-handle-width-desktop"></div>
+        </div>
+
+        <!-- Left container with grid -->
+        <div class="flex-grow-1">
+            <div class="row">
+            </div>
+        </div>
+
+        <!-- Right container with fixed-width buttons in a row -->
+        <div class="d-flex ps-3">
+            <div class="fixed-button"></div>
+        </div>
+    </div>
+
+    <div class="grid-overflow-box gof-mobile">
+        <div id="sortable">
+            <!-- Rows -->
+            @for (int i = 0; i < Model.StepViewModel.Count; i++)
+            {
+                <div class="sortable-container grid-page-row grid-page-row-height-mobile">
+                    <div class="d-flex align-items-start ">
+                        <div class="drag-handle-column">
+                            <div class="mobile-drag-handle-wrapper">
+                                <div class="mobile-drag-handle"></div>
+                            </div>
+                        </div>
+
+                        <!-- Left container with grid -->
+                        <div class="content-column">
+                            <div class="row mobile-content-col-height">
+                                <input type="hidden" name="StepViewModel[@i].Id" value="@Model.StepViewModel[i].Id" />
+                                <input type="hidden" name="StepViewModel[@i].SortOrder" value="@Model.StepViewModel[i].SortOrder" />
+                                <div class="col-12 ps-3 truncate-two-lines">
+                                    @Model.StepViewModel[i].Description
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Right container with fixed-width buttons in a row -->
+                        <div class="action-column">
+                            <div class="fixed-button">
+                                <button type="button"
+                                        class="accordion-toggle toggle-details button button-ultra-tiny"
+                                        data-target="#accordion-@Model.StepViewModel[i].Id"
+                                        aria-expanded="false"
+                                        aria-controls="accordion-@Model.StepViewModel[i].Id">
+                                    More <span class="chevron">˅</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="accordion-@Model.StepViewModel[i].Id"
+                         class="accordion-content collapse"
+                         aria-hidden="true">
+                        <div class="p-2 d-flex flex-wrap accordion">
+                            <div class="accordion-content-inner ps-3">
+                                <div class="fixed-textbox-XL desc-input form-row-tall">
+                                    <div class="label-mobile">Description</div>
+                                    <div class="form-element">
+                                        <textarea name="StepViewModel[@i].Description"
+                                                  class="form-control textarea textarea-size-mobile textarea-text">@Model.StepViewModel[i].Description</textarea>
+                                    </div>
+                                </div>
+                                <div class="button-row-tiny">
+                                    <div class="fixed-button-icon save-input">
+
+                                        <a href="#" role="button"
+                                           class="button button-icon-responsive button-icon-save"
+                                           data-step="@Model.StepViewModel[i].Description"
+                                           data-id="@Model.StepViewModel[i].Id"
+                                           data-row="@i"
+                                           onclick="validateOnUpdate(this);">
+                                            <svg width="16" height="16" fill="currentColor"><use href="../icons/save-icon-silhouette-svgrepo-com.svg#save-icon"></use></svg>
+                                        </a>
+                                    </div>
+                                    <div class="fixed-button-icon del-input">
+
+                                        <a href="#" role="button"
+                                           class="button button-icon-responsive button-icon-delete"
+                                           data-bs-toggle="modal"
+                                           data-bs-target="#deleteModal"
+                                           data-step="@Model.StepViewModel[i].Description"
+                                           data-id="@Model.StepViewModel[i].Id">
+                                            <svg width="16" height="16" fill="currentColor"><use href="../icons/trash.svg#trash-icon"></use></svg>
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                
+            }
+
+
+        </div>
+        <div class="grid-page-add-row grid-page-row-height-mobile">
+            <div class="d-flex align-items-start ">
+                @* <div class="drag-handle-column">
+                </div> *@
+
+                <!-- Left container with grid -->
+                <div class="content-column">
+                    <div class="row mobile-content-col-height">
+                        <input type="hidden" asp-for="NewStepViewModel.Id" />
+                        <input type="hidden" asp-for="NewStepViewModel.SortOrder" />
+                        <div class="d-flex col-12 justify-content-left fs-5 ms-3">
+                            <div class="add-button-grid">
+                                @* <svg width="23" height="23" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg> *@
+                                <span class="ms-3">Add New Step</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right container with fixed-width buttons in a row -->
+                <div class="action-column">
+                    <div class="fixed-button">
+                        <button type="button"
+                                class="accordion-toggle toggle-details button button-ultra-tiny"
+                                data-target="#accordion-add-new"
+                                aria-expanded="false"
+                                aria-controls="accordion-add-new">
+                            <svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="accordion-add-new"
+                 class="accordion-content collapse"
+                 aria-hidden="true">
+                <div class="p-2 d-flex flex-wrap accordion">
+                    <div class="accordion-content-inner ps-3">
+                        <div class="fixed-textbox-XL desc-input form-row-tall">
+                            <div class="label-mobile">Description</div>
+                            <div class="form-element">
+                                <textarea asp-for="NewStepViewModel.Description"
+                                          class="form-control textarea textarea-size-mobile textarea-text"></textarea>
+                            </div>
+                        </div>
+                        <div class="button-row-tiny">
+                            <div class="fixed-button save-input">
+
+                                <a href="#" role="button"
+                                   class="button button-icon-responsive button-icon-save"
+                                   data-step="@Model.NewStepViewModel.Description"
+                                   data-id="@Model.NewStepViewModel.Id"
+                                   data-row="-1"
+                                   onclick="validateOnAdd();">
+                                    <svg width="16" height="16" fill="currentColor"><use href="../icons/save-icon-silhouette-svgrepo-com.svg#save-icon"></use></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+
+
+
+
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+          const toggles = document.querySelectorAll(".accordion-toggle");
+
+          toggles.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const targetId = btn.getAttribute("data-target");
+              const isAddRow = targetId.includes("add-new") ? true : false;
+              const content = document.querySelector(targetId);
+              const isOpen = content.classList.contains("show");
+
+              // Collapse all accordion contents
+              document.querySelectorAll(".accordion-content").forEach(function (section) {
+                section.classList.remove("show");
+                section.setAttribute("aria-hidden", "true");
+              });
+
+              // Reset all toggle buttons
+             toggles.forEach(function (toggleBtn, index) {
+              const isLast = index === toggles.length - 1;
+
+                  toggleBtn.setAttribute("aria-expanded", "false");
+
+                  if (isLast) {
+                    toggleBtn.innerHTML = '<svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>';
+                  } else {
+                    toggleBtn.innerHTML = 'More <span class="chevron">˅</span>';
+                  }
+            });
+
+              // If the clicked one was closed, open it
+              if (!isOpen) {
+                content.classList.add("show");
+                content.setAttribute("aria-hidden", "false");
+                btn.setAttribute("aria-expanded", "true");
+
+                // Scroll the inner container to reveal the expanded content
+                scrollInnerContainerToReveal(content);
+
+              }
+
+              const expanded = btn.getAttribute('aria-expanded') === 'false';
+              const chevron = btn.querySelector(".chevron");
+
+              if (isAddRow){
+                  btn.innerHTML = expanded ? '<svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>' : 'Less <span class="chevron">˄</span>';
+              }
+              else{
+                  btn.innerHTML = expanded ? 'More <span class="chevron">˅</span>' : 'Less <span class="chevron">˄</span>';
+              }
+
+            });
+          });
+        });
+
+    </script>
+
+
+</div>

@@ -1,0 +1,147 @@
+﻿@model Recipes_Core.Pages.Recipe.StepGridViewModel
+
+<div class="page-container w-100">
+    <!-- Header -->
+    <div class="d-flex align-items-start">
+        <div class="d-flex">
+            <div class="drag-handle-width-desktop"></div>
+            <div class="fixed-textbox fw-bold ps-3">Description</div>
+        </div>
+
+        <!-- Left container with grid -->
+        <div class="flex-grow-1">
+            <div class="row">
+                <div class="col-12 ">&nbsp;</div>
+            </div>
+        </div>
+
+        <!-- Right container with fixed-width buttons in a row -->
+        <div class="d-flex ps-3">
+            <div class="fixed-button-responsive"></div>
+            <div class="fixed-button-responsive"></div>
+        </div>
+    </div>
+
+    <div class="grid-overflow-box">
+        <div id="sortable">
+            <!-- Rows -->
+            @for (int i = 0; i < Model.StepViewModel.Count; i++)
+            {
+                <div class="d-flex align-items-start grid-page-row grid-page-row-height-tall-desktop sortable-container">
+                    <div class="d-flex">
+                        <div class="drag-handle-wrapper">
+                            <div class="drag-handle drag-handle-width-desktop"></div>
+                        </div>
+                    </div>
+
+                    <!-- Left container with grid -->
+                    <div class="flex-grow-1">
+                        <div class="row">
+                            <input type="hidden" name="StepViewModel[@i].Id" value="@Model.StepViewModel[i].Id" />
+                            <input type="hidden" name="StepViewModel[@i].SortOrder" value="@Model.StepViewModel[i].SortOrder" />
+
+                            <div class="col-12">
+                                <textarea name="StepViewModel[@i].Description"
+                                          class="form-control textarea textarea-size-desktop textarea-text">@Model.StepViewModel[i].Description</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right container with fixed-width buttons in a row -->
+                    <div class="d-flex ps-3">
+
+                        <div class="fixed-button-responsive">
+
+                            <a href="#" role="button"
+                               class="button button-tiny-responsive"
+                               data-step="@Model.StepViewModel[i].Description"
+                               data-id="@Model.StepViewModel[i].Id"
+                               data-row="@i"
+                               onclick="validateOnUpdate(this);">
+                                Save
+                            </a>
+                            <a href="#" role="button"
+                               class="button button-icon-responsive button-icon-save"
+                               data-step="@Model.StepViewModel[i].Description"
+                               data-id="@Model.StepViewModel[i].Id"
+                               data-row="@i"
+                               onclick="validateOnUpdate(this);">
+                                <svg width="16" height="16" fill="currentColor"><use href="../icons/save-icon-silhouette-svgrepo-com.svg#save-icon"></use></svg>
+                            </a>
+                        </div>
+                        <div class="fixed-button-responsive">
+
+                            <a href="#" role="button"
+                               class="button button-tiny-responsive"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-step="@Model.StepViewModel[i].Description"
+                               data-id="@Model.StepViewModel[i].Id">
+                                Remove
+                            </a>
+                            <a href="#" role="button"
+                               class="button button-icon-responsive button-icon-delete"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-step="@Model.StepViewModel[i].Description"
+                               data-id="@Model.StepViewModel[i].Id">
+                                <svg width="16" height="16" fill="currentColor"><use href="../icons/trash.svg#trash-icon"></use></svg>
+                            </a>
+                        </div>
+
+
+                    </div>
+                </div>
+            }
+
+
+        </div>
+
+        <div class="d-flex align-items-start grid-page-add-row grid-page-row-height-tall-desktop">
+            <div class="d-flex">
+                <div class="drag-handle-width-desktop">
+                </div>
+            </div>
+
+            <div class="flex-grow-1">
+                <div class="row">
+                    <input type="hidden" asp-for="NewStepViewModel.Id" />
+                    <input type="hidden" asp-for="NewStepViewModel.SortOrder" />
+                    <div class="col-12">
+                        <textarea asp-for="NewStepViewModel.Description"
+                                  class="form-control textarea textarea-size-desktop textarea-text"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex ps-3">
+
+                <div class="fixed-button-responsive">
+
+                    <a href="#" role="button"
+                       class="button button-tiny-responsive button-selector-add"
+                       data-recipe="@Model.NewStepViewModel.Description"
+                       data-id="@Model.NewStepViewModel.Id"
+                       onclick="validateOnAdd();">
+                        Add
+                    </a>
+                    <a href="#" role="button"
+                       class="button button-icon-responsive button-icon-add button-selector-add"
+                       data-recipe="@Model.NewStepViewModel.Description"
+                       data-id="@Model.NewStepViewModel.Id"
+                       onclick="validateOnAdd();">
+                        <svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>
+                    </a>
+                </div>
+                <div class="fixed-button-responsive">
+                </div>
+
+
+            </div>
+        </div>
+
+
+    </div>
+
+
+</div>

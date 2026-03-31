@@ -1,0 +1,171 @@
+﻿@model List<Recipes_Core.Models.ViewModels.Recipe.FavoritesViewModel>
+@using Recipes_Core.Helpers;
+@{
+    var device = DeviceHelper.GetDeviceType(Context.Request);
+    var buttonTinyClass = device == "iPhone" ? "button-tiny-ios" : "button-tiny";
+}
+
+
+<div class="page-container w-100">
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-grid">
+            No favorite recipes found.  Please add from MyRecipes or by searching other's recipes'.
+        </div>
+    }
+    else
+    {
+        <!-- Header -->
+        <div class="d-flex align-items-start">
+            <div class="d-flex">
+                <div class="drag-handle-width-desktop"></div>
+            </div>
+
+            <!-- Left container with grid -->
+            <div class="flex-grow-1">
+                <div class="row">
+                </div>
+            </div>
+
+            <!-- Accordion -->
+            <div class="d-flex">
+                <div class="fixed-button"></div>
+            </div>
+        </div>
+
+        <div class="grid-overflow-box gof-mobile-tall" id="sortable">
+            <!-- Rows -->
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <div class="grid-page-row grid-page-row-height-mobile sortable-container">
+                    <div class="d-flex align-items-start">
+                        <!-- Left: Fixed-width drag handle -->
+                        <div class="drag-handle-column">
+                            <div class="mobile-drag-handle-wrapper">
+                                <div class="mobile-drag-handle"></div>
+                            </div>
+                        </div>
+
+                        <!-- Middle: Flex-grow content -->
+                        <div class="content-column">
+                            <div class="row">
+                                <input type="hidden" name="FavoritesViewModel[@i].Id" value="@Model[i].Id" />
+                                <input type="hidden" name="FavoritesViewModel[@i].SortOrder" value="@Model[i].SortOrder" />
+                                <div class="fw-bold single-line-truncate">@Model[i].Name</div>
+                            </div>
+                            <div class="row">
+                                <div class="single-line-truncate">
+                                    @(string.IsNullOrWhiteSpace(Model[i].Description) ? Html.Raw("&nbsp;") : Model[i].Description)
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Right: Fixed-width button/accordion column -->
+                        <div class="action-column">
+                            <div class="fixed-button">
+                                <button type="button"
+                                class="accordion-toggle toggle-details button button-ultra-tiny"
+                                data-target="#accordion-@Model[i].Id"
+                                aria-expanded="false"
+                                aria-controls="accordion-@Model[i].Id">
+                                    More <span class="chevron">˅</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="accordion-@Model[i].Id"
+                    class="accordion-content collapse"
+                    aria-hidden="true">
+                        <div class="p-2  accordion">
+                            <div class="d-flex flex-wrap accordion-content-inner ps-3 pe-3">
+                                <div class="fixed-button-responsive">
+                                    @if (Model[i].IsMine)
+                                    {
+                                        <a class="button button-tiny-responsive" onclick="window.location.href='/Recipe/Name?id=@Model[i].Id'" formnovalidate>Basic Info</a>
+                                        <a class="button button-icon-responsive" onclick="window.location.href='/Recipe/Name?id=@Model[i].Id'" formnovalidate>
+                                            <svg width="23" height="23" fill="currentColor"><use href="../icons/pencil-svgrepo-com.svg#pencil-icon"></use></svg>
+                                        </a>
+                                    }
+                                </div>
+                                <div class="fixed-button">
+                                    @if (Model[i].IsMine)
+                                    {
+                                        <a class="button @buttonTinyClass" onclick="window.location.href='/Recipe/Ingredients?id=@Model[i].Id'" formnovalidate>Ingredients</a>
+                                    }
+                                </div>
+                                <div class="fixed-button">
+                                    @if (Model[i].IsMine)
+                                    {
+                                        <a class="button @buttonTinyClass" onclick="window.location.href='/Recipe/Steps?id=@Model[i].Id'" formnovalidate>Steps</a>
+                                    }
+                                </div>
+                                <div class="fixed-button-responsive">
+                                    <a class="button button-tiny-responsive" onclick="window.location.href='/Recipe/View?id=@Model[i].Id&isFavorites=yes'" formnovalidate>View</a>
+                                    <a class="button button-icon-responsive button-icon-view" onclick="window.location.href='/Recipe/View?id=@Model[i].Id&isFavorites=yes'" formnovalidate>
+                                        <svg width="25" height="25" fill="currentColor"><use href="../icons/eye.svg#eye-icon"></use></svg>
+                                    </a>
+                                </div>
+                                <div class="fixed-button-responsive">
+                                    <a href="#" class="star-icon-mobile" onclick="onDeleteClick(@Model[i].Id)">
+                                        <svg width="25" height="25" fill="#FFD700"><use href="../icons/favorite-filled-svgrepo-com.svg#star-icon"></use></svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            }
+
+
+        </div>
+    }
+
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+          const toggles = document.querySelectorAll(".accordion-toggle");
+
+          toggles.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const targetId = btn.getAttribute("data-target");
+              const content = document.querySelector(targetId);
+              const isOpen = content.classList.contains("show");
+
+              // Collapse all accordion contents
+              document.querySelectorAll(".accordion-content").forEach(function (section) {
+                section.classList.remove("show");
+                section.setAttribute("aria-hidden", "true");
+              });
+
+              // Reset all toggle buttons
+              toggles.forEach(function (toggleBtn) {
+                toggleBtn.setAttribute("aria-expanded", "false");
+                toggleBtn.innerHTML = 'More <span class="chevron">˅</span>';
+              });
+
+              // If the clicked one was closed, open it
+              if (!isOpen) {
+                content.classList.add("show");
+                content.setAttribute("aria-hidden", "false");
+                btn.setAttribute("aria-expanded", "true");
+
+                // Scroll the inner container to reveal the expanded content
+                scrollInnerContainerToReveal(content);
+              }
+
+              const expanded = btn.getAttribute('aria-expanded') === 'false';
+              const chevron = btn.querySelector(".chevron");
+              btn.innerHTML = expanded ? 'More <span class="chevron">˅</span>' : 'Less <span class="chevron">˄</span>';
+            });
+          });
+        });
+
+    </script>
+
+</div>

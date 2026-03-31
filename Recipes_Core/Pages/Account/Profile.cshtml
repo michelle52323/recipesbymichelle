@@ -1,0 +1,270 @@
+﻿@page
+@model Recipes_Core.Pages.Account.ProfileModel
+@using System.Security.Claims;
+
+
+
+@{
+    ViewData["PageTitle"] = "Profile";
+    ViewData["Message"] = Model.Message;
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/profile.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/textbox-icon.css" asp-append-version="true" />
+}
+
+@section Scripts {
+
+    <script>
+        
+        const genderMap = {
+            @for (int i = 0; i < Model.Genders.Count; i++)
+            {
+                var gender = Model.Genders[i];
+                <text>"@gender.Id": "@gender.Description"</text>
+
+                @(i < Model.Genders.Count - 1 ? "," : "")
+            }
+        };
+
+        
+        function selectGender(id, description) {
+            // Update the visible selection
+            document.getElementById("ddlGenderSelected").textContent = description;
+
+            // Optional: Store selected value in a hidden input for form submission
+            document.getElementById("ProfileViewModel_GenderId").value = id;
+
+            // Hide dropdown after selection
+            //document.getElementById("ddlGender").style.display = "none";
+            //$('.dropdown-content').css('display', 'none');
+
+         }
+
+        async function checkEmailAvailability() {
+
+            var email = document.getElementById("ProfileViewModel_Email").value.trim();
+             var emailOriginal = document.getElementById("ProfileViewModel_OriginalEmail").value.trim();
+             validationSpan = document.querySelector('[data-valmsg-for="ProfileViewModel.Email"]');
+             var emailIsValid = document.getElementById("ProfileViewModel_EmailIsValid");
+
+            try {
+                const response = await fetch("/Handlers/RegisterEmailHandler", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ email })
+                })
+
+                const data = await response.json();
+
+                if (email.length >= 1){
+                    if(response.ok){
+
+                        if (email == emailOriginal) {
+                                $("#email-available").show();
+                                $("#email-not-available").hide();
+                                emailIsValid.value = "true";
+                                validationSpan.innerHTML = "";
+                        }
+                        else if (data.available) {
+                            $("#email-available").show();
+                            $("#email-not-available").hide();
+                            emailIsValid.value = "true";
+                            validationSpan.innerHTML = "";
+
+                        } else {
+                            $("#email-not-available").show();
+                            $("#email-available").hide();
+                            emailIsValid.value = "false";
+                            validationSpan.innerHTML = "Email taken.  Please enter another email.";
+                        }
+
+                    }
+                }
+                else{
+                        $("#email-not-available").hide();
+                        $("#email-available").hide();
+                        emailIsValid.value = "true";
+                        validationSpan.innerHTML = "";
+                }
+
+                const result = await response.json();
+                console.log("Available:", result.available);
+
+                // Optional: trigger UI update or validation state here
+            } catch (err) {
+                console.error("Validation failed:", err);
+
+                // Optional: fallback behavior or graceful error display
+            }
+        }
+   
+    </script>
+}
+
+<form method="post" asp-page-handler="action" id="page-form" class="page-card">
+    <div class="page-container row">
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="ProfileViewModel.FirstName" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <div class="form-element">
+                <input asp-for="ProfileViewModel.FirstName" class="form-control textbox textbox-large textbox-text" maxlength="50" />
+            </div>
+            <span asp-validation-for="ProfileViewModel.FirstName" class="error-message"></span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="ProfileViewModel.MiddleName" class="form-label-tight"></label>
+            <div class="form-element">
+                <input asp-for="ProfileViewModel.MiddleName" data-val="false" class="form-control textbox textbox-large textbox-text" maxlength="50" />
+            </div>
+            <span class="error-message-placeholder-height">&nbsp;</span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="ProfileViewModel.LastName" class="form-label-tight"></label>
+            <div class="form-element">
+                <input asp-for="ProfileViewModel.LastName" data-val="false" class="form-control textbox textbox-large textbox-text" maxlength="50" />
+            </div>
+            <span class="error-message-placeholder-height">&nbsp;</span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="ProfileViewModel.Email" class="form-label-tight"></label>
+            <span class="required">*</span>
+            <input type="hidden" asp-for="ProfileViewModel.OriginalEmail" />
+            <input type="hidden" asp-for="ProfileViewModel.EmailIsValid" />
+            <div class="form-element">
+                <div class="position-relative textbox-icon-container textbox-icon-container-width">
+                    <input asp-for="ProfileViewModel.Email" class="form-control textbox textbox-large textbox-text pe-5" onBlur="checkEmailAvailability()" maxlength="50" />
+                    <div id="email-status" class="available-status textbox-icon position-absolute top-0 end-0 me-3">
+                        <div id="email-available" style="display:none">
+                            <svg class="password-icon-margin" width="20" height="20" fill="currentColor"><use href="/icons/success-standard-filled-svgrepo-com.svg#success-icon"></use></svg>
+                        </div>
+                        <div id="email-not-available" style="display:none">
+                            <svg class="password-icon-margin" width="20" height="20" fill="currentColor"><use href="/icons/namur-failure-filled-svgrepo-com.svg#failure-icon"></use></svg>
+                        </div>
+                    </div>
+                </div> 
+            </div>
+            <span asp-validation-for="ProfileViewModel.Email" class="error-message"></span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="ProfileViewModel.Pronouns" class="form-label-tight"></label>
+            <div class="form-element">
+                <input asp-for="ProfileViewModel.Pronouns" data-val="false" class="form-control textbox textbox-large textbox-text" maxlength="50" />
+            </div>
+            <span class="error-message-placeholder-height">&nbsp;</span>
+        </div>
+        <div class="page-item col-12 col-md-6 ">
+            <label asp-for="ProfileViewModel.GenderId" class="form-label-tight"></label>
+            <div class="form-element">
+                <div class="dropdown">
+                    <input type="hidden" asp-for="ProfileViewModel.GenderId" />
+                    <div id="ddlGenderSelected" class="dropdown-value" style="width: 160px" onclick="toggleDropdown()"></div>
+
+                    <div id="ddlGender" class="dropdown-content" style="width: 160px">
+                        @foreach (var gender in Model.Genders)
+                        {
+                            <a onclick="selectGender('@gender.Id', '@gender.Description')">
+                                @gender.Description
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    
+
+    
+
+    <script type="text/javascript">
+        window.addEventListener("DOMContentLoaded", () => {
+                
+                const selectedId = document.getElementById("ProfileViewModel_GenderId").value;
+
+                const selectedText = genderMap[selectedId];
+                
+                if (selectedText) {
+                    document.getElementById("ddlGenderSelected").textContent = selectedText;
+                }
+                else{
+                    document.getElementById("ddlGenderSelected").textContent = "Select ...";
+                }
+
+                var emailIsValid = document.getElementById("ProfileViewModel_EmailIsValid");
+                var email = document.getElementById("ProfileViewModel_Email").value.trim();
+
+                if (email.length >= 1){
+                    if (emailIsValid.value.toLowerCase() == "true"){
+                        $("#email-available").show();
+                    }
+                    else{
+                        $("#email-not-available").show();
+                        document.querySelector('[data-valmsg-for="ProfileViewModel.Email"]').innerHTML = "Email taken.  Please enter another email.";
+                    }
+                }
+                else{
+                    $("#email-available").hide();
+                    $("#email-not-available").hide();
+                }
+
+
+                console.log("DOMContentLoaded fired");
+
+            });
+    </script>
+
+</form>
+
+@section Buttons{
+    
+    <div id="button-grid-desktop">
+        <div class="button-grid">
+            <div class="spacer-slot"></div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Dashboard'" value="Cancel" formnovalidate>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button" form="page-form" name="action" type="submit" value="Save">
+                    <span class="btn-text">Save</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button button-shrink-text" form="page-form" name="action" type="submit" value="SaveContinue">
+                    <span class="btn-text">Save & Continue</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="button-grid-mobile">
+        <div class="button-grid">
+            <div class="button-grid-item">
+                <button class="button" onclick="window.location.href='/Dashboard'" value="Cancel" formnovalidate>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button" form="page-form" name="action" type="submit" value="Save">
+                    <span class="btn-text">Save</span>
+                </button>
+            </div>
+            <div class="button-grid-item">
+                <button class="button button-shrink-text" form="page-form" name="action" type="submit" value="SaveContinue">
+                    <span class="btn-text">Save & Continue</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+
+    @* <script src="~/js/helpers/buttonGridFunctions.js"></script> *@
+}

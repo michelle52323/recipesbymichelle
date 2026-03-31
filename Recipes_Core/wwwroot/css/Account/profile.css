@@ -1,0 +1,26 @@
+﻿.page-card {
+}
+
+
+.page-item {
+    font-size: 20px;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+}
+
+.page-container {
+    /*padding-bottom: 30px;*/
+}
+
+
+/* Wider screens get more breathing room */
+@media (min-width: 768px) {
+    .page-item {
+        height: 80px;
+    }
+
+    .page-container {
+        padding: 0px;
+    }
+}

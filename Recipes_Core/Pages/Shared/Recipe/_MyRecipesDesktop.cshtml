@@ -1,0 +1,99 @@
+﻿@model List<Recipes_Core.Models.ViewModels.Recipe.MyRecipesViewModel>
+
+<div class="page-container w-100">
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-grid">
+            No recipes found. Start by creating one.
+        </div>
+    }
+    else{
+        <!-- Header -->
+        <div class="d-flex align-items-start">
+            <div class="d-flex">
+                <div class="drag-handle-width-desktop"></div>
+            </div>
+
+            <!-- Left container with grid -->
+            <div class="flex-grow-1">
+                <div class="row">
+                    <div class="col-6 col-custom-12 fw-bold">Name</div>
+                    <div class="col-6 col-responsive fw-bold">Description</div>
+                </div>
+            </div>
+
+            <!-- Right container with fixed-width buttons in a row -->
+            <div class="d-flex ms-3">
+                <div class="fixed-button-icon"></div>
+                <div class="fixed-button"></div>
+                <div class="fixed-button"></div>
+                <div class="fixed-button-icon"></div>
+                <div class="fixed-button-icon"></div>
+            </div>
+        </div>
+
+        <div class="grid-overflow-box gof-tall" id="sortable">
+            <!-- Rows -->
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <div class="d-flex align-items-start grid-page-row grid-page-row-height-desktop sortable-container">
+                    <div class="d-flex">
+                        <div class="drag-handle-wrapper">
+                            <div class="drag-handle drag-handle-width-desktop"></div>
+                        </div>
+                    </div>
+
+                    <!-- Left container with grid -->
+                    <div class="flex-grow-1">
+                        <div class="row">
+                            <input type="hidden" name="MyRecipesViewModel[@i].Id" value="@Model[i].Id" />
+                            <input type="hidden" name="MyRecipesViewModel[@i].SortOrder" value="@Model[i].SortOrder" />
+                            <div class="col-6 col-custom-12 fw-bold truncate-two-lines">@Model[i].Name</div>
+                            <div class="col-6 col-responsive truncate-two-lines-responsive">@Model[i].Description</div>
+                        </div>
+                    </div>
+
+                    <!-- Right container with fixed-width buttons in a row -->
+                    <div class="d-flex">
+                        <div class="fixed-button-responsive">
+                            <a class="button button-icon-responsive" onclick="window.location.href='/Recipe/Name?id=@Model[i].Id'" formnovalidate>
+                                <svg width="23" height="23" fill="currentColor"><use href="../icons/pencil-svgrepo-com.svg#pencil-icon"></use></svg>
+                            </a>
+                        </div>
+                        <div class="fixed-button">
+                            <a class="button button-tiny" onclick="window.location.href='/Recipe/Ingredients?id=@Model[i].Id'" formnovalidate>Ingredients</a>
+                        </div>
+                        <div class="fixed-button">
+                            <a class="button button-tiny" onclick="window.location.href='/Recipe/Steps?id=@Model[i].Id'" formnovalidate>Steps</a>
+                        </div>
+                        <div class="fixed-button-responsive">
+                            <a class="button button-icon-responsive button-icon-view" onclick="window.location.href='/Recipe/View?id=@Model[i].Id'" formnovalidate>
+                                <svg width="25" height="25" fill="currentColor"><use href="../icons/eye.svg#eye-icon"></use></svg>
+                            </a>
+                        </div>
+                        <div class="fixed-button-responsive">
+                            <a href="#" role="button"
+                               class="button button-icon-responsive button-icon-delete"
+                               data-bs-toggle="modal"
+                               data-bs-target="#deleteModal"
+                               data-recipe="@Model[i].Name"
+                               data-id="@Model[i].Id">
+                                <svg width="16" height="16" fill="currentColor"><use href="../icons/trash.svg#trash-icon"></use></svg>
+                            </a>
+                        </div>
+
+
+                    </div>
+                </div>
+            }
+
+
+
+        </div>
+    }
+    
+
+   
+
+</div>

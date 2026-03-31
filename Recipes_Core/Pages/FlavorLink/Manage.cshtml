@@ -1,0 +1,29 @@
+﻿@page
+@model Recipes_Core.Pages.FlavorLink.ManageModel
+@using System.Security.Claims;
+@using System.Text.Json;
+@using Recipes_Core.Helpers;
+
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+    ViewData["PageTitle"] = "Flavor Link";
+    ViewData["Message"] = Model.Message;
+    
+    
+
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recipe/ingredients.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/grid-layout.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="~/js/helpers/jsMeasurement.js"></script>
+    <script src="~/js/helpers/scrollFunctions.js"></script>
+}
+
+<h1>Under Construction</h1>
+<h5>FlavorLink is a planned feature that is still in the development phase.  We hope to have it complete by the end of September.</h5>

@@ -1,0 +1,54 @@
+﻿@{
+    var layoutPreference = Context.Request.Cookies["preferredLayout"];
+    TempData["IsMobile"] = layoutPreference == "mobile";
+
+    var message = ViewData["Message"] as string;
+
+    if (string.IsNullOrEmpty(message))
+        message = TempData["Message"] as string;
+    TempData["MessageTemp"] = message;
+    var isSuccess = message?.Contains("successful") == true;
+
+    var bannerClass = isSuccess
+        ? "feedback-banner feedback-banner-success"
+        : "feedback-banner feedback-banner-error";
+
+    var iconHref = isSuccess
+        ? "/icons/success-standard-filled-svgrepo-com.svg#success-icon"
+        : "/icons/namur-failure-filled-svgrepo-com.svg#failure-icon";
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="@bannerClass">
+        <div class="feedback-icon">
+            <svg class="banner-success-icon" width="20" height="20">
+                <use href="@iconHref"></use>
+            </svg>
+        </div>
+        <div class="feedback-banner-message">@message</div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const preferredLayout = getCookie("preferredLayout");
+            
+            if (preferredLayout == "mobile"){
+                    const banner = document.getElementById("feedback-banner");
+
+                    if (banner) {
+                        banner.classList.remove("d-none");
+                        banner.classList.add("d-block");
+                    }
+            }
+
+            
+        });
+
+        
+
+       
+    </script>
+}
+

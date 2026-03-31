@@ -1,0 +1,32 @@
+﻿@page
+@model Recipes_Core.Pages.DetectDeviceModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detecting Layout...</title>
+    <script src="~/js/helpers/deviceDetection.js"></script> <!-- Your helper JS -->
+</head>
+<body>
+
+    <script>
+        //setTimeout(() => window.location.href = "/DetectDevicePart2", 100);
+        const params = new URLSearchParams(window.location.search);
+        const returnUrl = params.get("returnUrl");
+
+        //console.log("Return URL:", returnUrl);
+        setTimeout(() => window.location.href = returnUrl, 100);
+    </script>
+
+    <script>
+        // Call your prebuilt function (e.g., detectAndRedirectUser())
+        //detectAndRedirectUser();
+    </script>
+
+    <form method="post" asp-page="/DetectDevice" id="page-form">
+        <input type="hidden" name="preferredLayout" id="preferredLayoutInput" />
+    </form>
+</body>
+</html>

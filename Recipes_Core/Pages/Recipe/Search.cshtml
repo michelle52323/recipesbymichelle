@@ -1,0 +1,30 @@
+﻿@page
+@model Recipes_Core.Pages.Recipe.SearchModel
+@using System.Security.Claims;
+
+@{
+    ViewData["PageTitle"] = "Search Recipes";
+    ViewData["Message"] = Model.Message;
+    var preferredLayout = Request.Cookies["preferredLayout"];
+}
+
+@section Styles {
+
+    <link rel="stylesheet" href="~/css/grid-layout.css" asp-append-version="true" />
+}
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script src="~/js/helpers/scrollFunctions.js"></script>
+}
+
+<form method="post" id="page-form" class="page-card">
+    @if(preferredLayout == "desktop")
+    {
+        @Html.Partial("Recipe/_SearchDesktop", Model.SearchViewModel)
+    }
+    else if (preferredLayout == "mobile")
+    {
+        @Html.Partial("Recipe/_SearchMobile", Model.SearchViewModel)
+    }
+</form>

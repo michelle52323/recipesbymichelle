@@ -1,0 +1,182 @@
+﻿@page
+@model Recipes_Core.Pages.Recipe.ViewModel
+@using System.Security.Claims;
+@using System.Text.Json;
+@using Recipes_Core.Helpers;
+
+@{
+    var preferredLayout = Request.Cookies["preferredLayout"];
+    var titleRecipeDesktop = "Recipe: " + Model.ViewRecipeViewModel.RecipeName;
+    var titleRecipeMobile = Model.ViewRecipeViewModel.RecipeName;
+    var layoutClass = preferredLayout == "mobile" ? "gof-mobile-tall" : "gof-tall";
+    var innerlayoutClass = preferredLayout == "mobile" ? "grid-page-row-height-mobile" : "grid-page-row-height-desktop";
+    var mobileFlag = preferredLayout == "mobile" ? true : false;
+    ViewData["PageTitle"] = preferredLayout == "desktop" ? titleRecipeDesktop : titleRecipeMobile;
+    ViewData["Message"] = Model.Message;
+
+    var ViewUrlQueryString = "?searchPhrase=" + Model.SearchPhrase;
+
+
+
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recipe/view.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/grid-layout.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="~/js/helpers/jsMeasurement.js"></script>
+    <script src="~/js/helpers/scrollFunctions.js"></script>
+    <script>
+
+        const navigateId = '@Model.Id'; // Razor syntax
+
+    </script>
+
+}
+
+
+
+@* <form method="post" id="page-form" class="page-card"> *@
+
+<div class="grid-overflow-box gof-row @layoutClass">
+    <div class="d-flex row align-items-start @innerlayoutClass">
+        <!-- Ingredients Column -->
+        <div class="col-md-6 col-12 pt-2">
+            <div class="d-flex align-items-center pb-3 fw-bold">
+                <span class="me-2">Ingredients</span>
+                @if (Model.IsMyRecipe)
+                {
+                    @* <a class="button button-tiny" onclick="window.location.href='/Recipe/Ingredients?id=' + navigateId" formnovalidate>
+                        <div class="edit-button">Edit</div>
+                    </a> *@
+                    <div class="d-print-none">
+                        <a class="button button-icon-responsive" onclick="window.location.href='/Recipe/Ingredients?id=' + navigateId" formnovalidate>
+                            <svg width="23" height="23" fill="currentColor"><use href="../icons/pencil-svgrepo-com.svg#pencil-icon"></use></svg>
+                        </a>
+                    </div>
+                    
+                }
+
+            </div>
+            <ul>
+                @foreach (var ingredient in Model.ViewRecipeViewModel.IngredientViewModel.OrderBy(i => i.SortOrder))
+                {
+                    <li class="pb-2">@Model.BuildIngredientDisplayString(ingredient.Quantity, ingredient.Unit, ingredient.Description, @Model.ViewRecipeViewModel.ShowAbbreviations, mobileFlag)</li>
+                }
+            </ul>
+        </div>
+
+        <!-- Steps Column -->
+        <div class="col-md-6 col-12 pt-2">
+            <div class="d-flex align-items-center pb-2 fw-bold">
+                <span class="me-2">Steps</span>
+                @if(Model.IsMyRecipe){
+                    @* <a class="button button-tiny" onclick="window.location.href='/Recipe/Steps?id=' + navigateId" formnovalidate>
+                        <div class="edit-button">Edit</div>
+                    </a> *@
+                    <div class="d-print-none">
+                        <a class="button button-icon-responsive" onclick="window.location.href='/Recipe/Steps?id=' + navigateId" formnovalidate>
+                            <svg width="23" height="23" fill="currentColor"><use href="../icons/pencil-svgrepo-com.svg#pencil-icon"></use></svg>
+                        </a>
+                    </div>
+                    
+                }
+
+            </div>
+            <ol>
+                @foreach (var step in Model.ViewRecipeViewModel.StepViewModel.OrderBy(s => s.SortOrder))
+                {
+                    <li class="pb-2">@Model.BuildStepDisplayString(@step.Description, mobileFlag)</li>
+                }
+            </ol>
+        </div>
+    </div>
+</div>
+
+
+@* </form> *@
+
+
+
+
+@section Buttons {
+
+    <div id="button-grid-desktop">
+        <div class="button-grid">
+            <div class="spacer-slot"></div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                
+                @if (Model.IsSearch == "yes")
+                {
+                    <button class="button" onclick="window.location.href='/Recipe/Search@(ViewUrlQueryString)'" value="" formnovalidate>
+                        <span class="btn-text">Back to Search</span>
+                    </button>
+                }
+                else if (Model.IsFavorites == "yes")
+                {
+                    <button class="button" onclick="window.location.href='/Recipe/Favorites'" value="" formnovalidate>
+                        <span class="btn-text">Favorites</span>
+                    </button>
+                }
+                else if (Model.IsMyRecipe)
+                {
+                    <button class="button" onclick="window.location.href='/Recipe/MyRecipes'" value="" formnovalidate>
+                        <span class="btn-text">My Recipes</span>
+                    </button>
+                }
+
+            </div>
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.print();" formnovalidate>
+                    <div class="print-button">
+                        <svg width="23" height="23" fill="currentColor"><use href="../icons/print-svgrepo-com.svg#icon-print"></use></svg>
+                        <span>Print</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="button-grid-mobile">
+        <div class="button-grid">
+            <div class="spacer-slot"></div>
+            <div class="button-grid-item">
+                @if (Model.IsSearch == "yes")
+                {
+                    <button class="button" onclick="window.location.href='/Recipe/Search@(ViewUrlQueryString)'" value="" formnovalidate>
+                        <span class="btn-text">Back to Search</span>
+                    </button>
+                }
+                else if (Model.IsFavorites == "yes")
+                {
+                    <button class="button" onclick="window.location.href='/Recipe/Favorites'" value="" formnovalidate>
+                        <span class="btn-text">Favorites</span>
+                    </button>
+                }
+                else if (Model.IsMyRecipe)
+                {
+                    <button class="button" onclick="window.location.href='/Recipe/MyRecipes'" value="" formnovalidate>
+                        <span class="btn-text">My Recipes</span>
+                    </button>
+                }
+
+                
+            </div>
+            <div class="button-grid-item">
+                <button class="button" onclick="window.print();" formnovalidate>
+                    <div class="print-button">
+                        <svg width="23" height="23" fill="currentColor"><use href="../icons/print-svgrepo-com.svg#icon-print"></use></svg>
+                        <span>Print</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

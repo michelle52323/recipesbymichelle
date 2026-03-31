@@ -1,0 +1,305 @@
+﻿@model Recipes_Core.Pages.Recipe.IngredientGridViewModel
+@using Recipes_Core.Helpers;
+@using Microsoft.AspNetCore.Html;
+@using Recipes_Core.Enums;
+@{
+    var device = DeviceHelper.GetDeviceType(Context.Request);
+    var unitLabelClass = device == "iPhone" ? "unit-label-ios" : "unit-label";
+    var unitWrapperClass = device == "iPhone" ? "unit-wrapper-ios" : "unit-wrapper";
+    
+    MeasurementSystem? measurementSystem = AuthClaimHelper.GetMeasurementSystem(User);
+}
+
+<div class="page-container w-100">
+    <!-- Header -->
+    <div class="d-flex align-items-start">
+        <div class="d-flex">
+            <div class="drag-handle-width-desktop"></div>
+        </div>
+
+        <!-- Left container with grid -->
+        <div class="flex-grow-1">
+            <div class="row">
+            </div>
+        </div>
+
+        <!-- Right container with fixed-width buttons in a row -->
+        <div class="d-flex ps-3">
+            <div class="fixed-button"></div>
+        </div>
+    </div>
+
+    <div class="grid-overflow-box gof-mobile">
+        <div id="sortable">
+            <!-- Rows -->
+            @for (int i = 0; i < Model.IngredientViewModel.Count; i++)
+            {
+                <div class="sortable-container grid-page-row grid-page-row-height-mobile">
+                    <div class="d-flex align-items-start ">
+                        <div class="drag-handle-column">
+                            <div class="mobile-drag-handle-wrapper">
+                                <div class="mobile-drag-handle"></div>
+                            </div>
+                        </div>
+
+                        <!-- Left container with grid -->
+                        <div class="content-column">
+                            <div class="row mobile-content-col-height">
+                                <input type="hidden" name="IngredientViewModel[@i].Id" value="@Model.IngredientViewModel[i].Id" />
+                                <input type="hidden" name="IngredientViewModel[@i].SortOrder" value="@Model.IngredientViewModel[i].SortOrder" />
+                                <div class="col-4">
+                                    <div class="d-flex align-items-baseline flex-wrap @unitWrapperClass">
+                                        @FractionHelper.RenderNumberDisplayBySystem(Model.IngredientViewModel[i].Quantity, true, Context.Request, measurementSystem)
+                                        <span class="@unitLabelClass">
+                                            @MeasurementHelper.BuildUnitDisplayString(Model.IngredientViewModel[i].Quantity, Model.IngredientViewModel[i].Unit, Model.ValidUnits)
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-8 ps-3">
+                                    @Model.IngredientViewModel[i].Description
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Right container with fixed-width buttons in a row -->
+                        <div class="action-column">
+                            <div class="fixed-button">
+                                <button type="button"
+                                        class="accordion-toggle toggle-details button button-ultra-tiny"
+                                        data-target="#accordion-@Model.IngredientViewModel[i].Id"
+                                        aria-expanded="false"
+                                        aria-controls="accordion-@Model.IngredientViewModel[i].Id">
+                                    More <span class="chevron">˅</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="accordion-@Model.IngredientViewModel[i].Id"
+                         class="accordion-content collapse"
+                         aria-hidden="true">
+                        <div class="p-2 d-flex flex-wrap accordion">
+                            <div class="accordion-content-inner ps-3 pe-3">
+                                <div class="fixed-textbox qty-input form-row-tiny">
+                                    <div class="label-mobile">Quantity</div>
+                                    <div class="form-element">
+                                        <input type="text" name="IngredientViewModel[@i].Quantity" id="IngredientViewModel[@i].Quantity"
+                                               class="form-control textbox textbox-small textbox-text" maxlength="20"
+                                               value="@Model.IngredientViewModel[i].Quantity" />
+                                    </div>
+
+                                </div>
+                                <div class="fixed-textbox unit-input form-row-tiny">
+                                    <div class="label-mobile">Unit</div>
+                                    <div class="form-element">
+                                        <input type="text" name="IngredientViewModel[@i].Unit"
+                                               class="form-control textbox textbox-small textbox-text" maxlength="20"
+                                               value="@Model.IngredientViewModel[i].Unit" />
+                                    </div>
+                                </div>
+                                <div class="fixed-textbox-large desc-input form-row-tiny">
+                                    <div class="label-mobile">Description</div>
+                                    <span class="required">*</span>
+                                    <div class="form-element">
+                                        <input type="text" name="IngredientViewModel[@i].Description"
+                                               class="form-control textbox textbox-large textbox-text" maxlength="50"
+                                               value="@Model.IngredientViewModel[i].Description" />
+                                    </div>
+                                </div>
+                                <div class="fixed-textbox-large inst-input form-row-tiny">
+                                    <div class="label-mobile">Instructions (i.e. chopped, ground)</div>
+                                    <div class="form-element">
+                                        <input type="text" name="IngredientViewModel[@i].Instructions"
+                                               class="form-control textbox textbox-large textbox-text" maxlength="50"
+                                               value="@Model.IngredientViewModel[i].Instructions" />
+                                    </div>
+                                </div>
+                                <div class="button-row-tiny">
+                                    <div class="fixed-button-icon save-input">
+
+                                        <a href="#" role="button"
+                                           class="button  button-icon-responsive button-icon-save"
+                                           data-ingredient="@Model.IngredientViewModel[i].Description"
+                                           data-id="@Model.IngredientViewModel[i].Id"
+                                           data-row="@i"
+                                           onclick="validateOnUpdate(this);">
+                                            <svg width="16" height="16" fill="currentColor"><use href="../icons/save-icon-silhouette-svgrepo-com.svg#save-icon"></use></svg>
+                                        </a>
+                                    </div>
+                                    <div class="fixed-button-icon del-input">
+
+                                        <a href="#" role="button"
+                                           class="button  button-icon-responsive button-icon-delete"
+                                           data-bs-toggle="modal"
+                                           data-bs-target="#deleteModal"
+                                           data-ingredient="@Model.IngredientViewModel[i].Description"
+                                           data-id="@Model.IngredientViewModel[i].Id">
+                                            <svg width="16" height="16" fill="currentColor"><use href="../icons/trash.svg#trash-icon"></use></svg>
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                
+            }
+
+
+        </div>
+        <div class="grid-page-add-row grid-page-row-height-mobile">
+            <div class="d-flex align-items-start">
+                @* <div class="drag-handle-column">
+                </div> *@
+
+                <!-- Left container with grid -->
+                <div class="content-column">
+                    <div class="row mobile-content-col-height">
+                        <input type="hidden" asp-for="NewIngredientViewModel.Id" />
+                        <input type="hidden" asp-for="NewIngredientViewModel.SortOrder" />
+                        <div class="d-flex col-12 justify-content-left fs-5 ms-3">
+                            <div class="add-button-grid">
+                                @* <svg width="23" height="23" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg> *@
+                                <span class="ms-3">Add New Ingredient</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right container with fixed-width buttons in a row -->
+                <div class="action-column">
+                    <div class="fixed-button">
+                        <button type="button"
+                                class="accordion-toggle toggle-details button button-ultra-tiny"
+                                data-target="#accordion-add-new"
+                                aria-expanded="false"
+                                aria-controls="accordion-add-new">
+                            <svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="accordion-add-new"
+                 class="accordion-content collapse"
+                 aria-hidden="true">
+                <div class="p-2 d-flex flex-wrap accordion">
+                    <div class="accordion-content-inner ps-3 pe-3">
+                        <div class="fixed-textbox qty-input form-row-tiny">
+                            <div class="label-mobile">Quantity</div>
+                            <div class="form-element">
+                                <input type="text" asp-for="NewIngredientViewModel.Quantity"
+                                       class="form-control textbox textbox-small textbox-text" maxlength="20" />
+                            </div>
+
+                        </div>
+                        <div class="fixed-textbox unit-input form-row-tiny">
+                            <div class="label-mobile">Unit</div>
+                            <div class="form-element">
+                                <input type="text" asp-for="NewIngredientViewModel.Unit"
+                                       class="form-control textbox textbox-small textbox-text" maxlength="20" />
+                            </div>
+                        </div>
+                        <div class="fixed-textbox-large desc-input form-row-tiny">
+                            <div class="label-mobile">Description</div>
+                            <span class="required">*</span>
+                            <div class="form-element">
+                                <input type="text" asp-for="NewIngredientViewModel.Description"
+                                       class="form-control textbox textbox-large textbox-text" maxlength="50" />
+                            </div>
+                        </div>
+                        <div class="fixed-textbox-large inst-input form-row-tiny">
+                            <div class="label-mobile">Instructions (i.e. chopped, ground)</div>
+                            <div class="form-element">
+                                <input type="text" asp-for="NewIngredientViewModel.Instructions"
+                                       class="form-control textbox textbox-large textbox-text" maxlength="50" />
+                            </div>
+                        </div>
+                        <div class="button-row-tiny">
+                            <div class="fixed-button save-input">
+
+                                <a href="#" role="button"
+                                   class="button button-icon-responsive button-icon-save"
+                                   data-ingredient="@Model.NewIngredientViewModel.Description"
+                                   data-id="@Model.NewIngredientViewModel.Id"
+                                   data-row="-1"
+                                   onclick="validateOnAdd();">
+                                    <svg width="16" height="16" fill="currentColor"><use href="../icons/save-icon-silhouette-svgrepo-com.svg#save-icon"></use></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+
+
+
+
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+          const toggles = document.querySelectorAll(".accordion-toggle");
+
+          toggles.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const targetId = btn.getAttribute("data-target");
+              const isAddRow = targetId.includes("add-new") ? true : false;
+              const content = document.querySelector(targetId);
+              const isOpen = content.classList.contains("show");
+
+              // Collapse all accordion contents
+              document.querySelectorAll(".accordion-content").forEach(function (section) {
+                section.classList.remove("show");
+                section.setAttribute("aria-hidden", "true");
+              });
+
+              // Reset all toggle buttons
+             toggles.forEach(function (toggleBtn, index) {
+              const isLast = index === toggles.length - 1;
+
+                  toggleBtn.setAttribute("aria-expanded", "false");
+
+                  if (isLast) {
+                    toggleBtn.innerHTML = '<svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>';
+                  } else {
+                    toggleBtn.innerHTML = 'More <span class="chevron">˅</span>';
+                  }
+            });
+
+              // If the clicked one was closed, open it
+              if (!isOpen) {
+                content.classList.add("show");
+                content.setAttribute("aria-hidden", "false");
+                btn.setAttribute("aria-expanded", "true");
+
+                // Scroll the inner container to reveal the expanded content
+                scrollInnerContainerToReveal(content);
+
+              }
+
+              const expanded = btn.getAttribute('aria-expanded') === 'false';
+              const chevron = btn.querySelector(".chevron");
+
+              if (isAddRow){
+                  btn.innerHTML = expanded ? '<svg width="16" height="16" fill="currentColor"><use href="../icons/plus-lg.svg#add-icon"></use></svg>' : 'Less <span class="chevron">˄</span>';
+              }
+              else{
+                  btn.innerHTML = expanded ? 'More <span class="chevron">˅</span>' : 'Less <span class="chevron">˄</span>';
+              }
+              
+            });
+          });
+        });
+
+    </script>
+
+
+</div>

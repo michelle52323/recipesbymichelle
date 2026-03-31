@@ -1,0 +1,24 @@
+﻿/* Textbox icon styles*/
+
+.textbox-icon-container {
+    position: relative;
+    display: inline-block;
+}
+
+.textbox-icon-container-width {
+    max-width: 350px;
+    width: 100%;
+}
+
+.textbox-icon {
+    border: none;
+    background: none;
+    color: var(--contentTextColor);
+}
+
+.textbox-icon-icon-margin {
+    position: relative;
+    top: 5px;
+}
+
+/* End Textbox Icon Styles Section*/

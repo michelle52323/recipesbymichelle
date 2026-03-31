@@ -1,0 +1,68 @@
+﻿@using Recipes_Core.Models
+@inject IHttpContextAccessor HttpContextAccessor
+@inject Recipes_Core.Data.AppDbContext _context
+
+@{
+    // Get RecipeId from ViewData
+    var recipeIdRaw = ViewData["RecipeId"]?.ToString();
+    int.TryParse(recipeIdRaw, out var parsedId);
+    int? recipeId = parsedId > 0 ? parsedId : (int?)null;
+
+    // Get UserId from claims
+    var userIdClaim = HttpContextAccessor.HttpContext?.User?.Claims.FirstOrDefault(c => c.Type == "UserId")?.Value;
+    int.TryParse(userIdClaim, out int userId);
+
+    // Check if recipe is favorited
+    var isFavorited = false;
+    if (recipeId.HasValue && userId > 0)
+    {
+        isFavorited = _context.Favorites.Any(f => f.UserId == userId && f.RecipeId == recipeId.Value);
+    }
+}
+
+<div class="star-toggle">
+    @if (recipeId.HasValue && userId > 0)
+    {
+        <form id="favoriteForm" data-recipe-id="@recipeId.Value">
+            <button type="submit" class="star-button" title="@(isFavorited ? "Remove from favorites" : "Add to favorites")">
+                <svg width="25" height="25" fill="#FFD700">
+                    <use href="@Url.Content("~/icons/" + (isFavorited ? "favorite-filled-svgrepo-com.svg#star-icon" : "favorite-svgrepo-com.svg#star-icon"))"></use>
+                </svg>
+            </button>
+        </form>
+
+        <script>
+            function bindFavoriteForm() {
+                const form = document.getElementById("favoriteForm");
+                if (!form) {
+                    console.warn("favoriteForm not found");
+                    return;
+                }
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const recipeId = form.getAttribute("data-recipe-id");
+
+                fetch(`/Favorites/Toggle/${recipeId}`, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    credentials: "include" // 👈 this sends cookies with the request
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        const container = document.querySelector(".star-holder");
+                        if (container) {
+                            container.innerHTML = html;
+                            bindFavoriteForm(); // 🔁 Rebind after partial reload
+                        }
+                    });
+                });
+            }
+
+            // Initial bind
+            document.addEventListener("DOMContentLoaded", bindFavoriteForm);
+        </script>
+    }
+</div>

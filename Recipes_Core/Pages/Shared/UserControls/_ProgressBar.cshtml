@@ -1,0 +1,35 @@
+﻿@using Recipes_Core.Helpers;
+@{
+    var path = Context.Request.Path.Value?.ToLower();
+
+    var device = DeviceHelper.GetDeviceType(Context.Request);
+
+    Func<string, string> getClass = (string keyword) =>
+        {
+    bool isIos = device == "iPhone";
+    bool isMatch = path.Contains(keyword);
+
+    if (isIos)
+        return isMatch ? "progress-selected-ios" : "progress-unselected-ios";
+    else
+        return isMatch ? "progress-selected" : "progress-unselected";
+        };
+
+    
+}
+
+<link rel="stylesheet" href="~/css/UserControls/progress.css" asp-append-version="true" />
+
+
+<div class="recipe-progress-bar d-flex">
+    <div class="col-4 progress-panel @getClass("name")">
+        1 | Basic Info
+    </div>
+    <div class="col-4 progress-panel @getClass("ingredients")">
+        2 | Ingredients
+    </div>
+    <div class="col-4 progress-panel @getClass("steps")">
+        3 | Steps
+    </div>
+</div>
+
