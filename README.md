@@ -1,10 +1,10 @@
 # Project Description
 
-A clean, mobile‑friendly recipe manager that lets you store, edit, and view your own recipes - with ingredients, steps, tags, categories, and a distraction‑free cooking mode.  Built using .NET 8 Razor Pages.
+A clean, mobile‑friendly recipe manager that lets you store, edit, and view your own recipes - with ingredients, steps, search other's recipes, and distraction‑free cooking. Built using .NET 8 Razor Pages.
 
 ## Live URL
 
-https://recipesbymichelle.com/
+The original Razor version has been replaced by the new React + .NET Core Web API SPA rebuild, available at https://recipesbymichelle.app. This repository remains for reference and historical purposes.  Source code for version 2.0 is available at https://github.com/michelle52323/recipesbymichelle_react.
 
 ## Tech Stack
 
